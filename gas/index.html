@@ -539,6 +539,109 @@ body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-ser
 /* ▼ 会計ルール整備中の店の断り */
 .detail-ref-note{font-size:12px;font-weight:700;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;
   border-left:4px solid #6366f1;border-radius:10px;padding:9px 14px;margin:0 0 12px}
+/* ▼ ③週次：今週の進捗（依頼64） */
+.wk-asof{background:#fff;border:1px solid #ececf4;border-radius:12px;padding:12px 16px;margin:0 0 14px;
+  font-size:12.5px;color:#55556b;line-height:1.9}
+.wk-asof b{color:#1a1a2e}
+.wk-asof-sub{display:block;font-size:11.5px;color:#8a8aa0}
+.wk-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.wk-groups{grid-template-columns:1fr}}
+.wk-group{background:#fff;border:1.5px solid #eaeaf4;border-radius:14px;padding:14px 16px;min-width:0}
+.wk-group-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid #ececf4;
+  padding-bottom:8px;margin-bottom:10px}
+.wk-group-h h3{margin:0;font-size:16px;font-weight:800;color:#1a1a2e}
+.wk-group-n{font-size:12px;font-weight:800;color:#fff;background:#1a1a2e;border-radius:999px;padding:2px 10px}
+.wk-prev{font-size:11px;color:#8a8aa0;margin-left:auto}
+.wk-prev.none{color:#b8b8c8}
+.wk-kpis{margin-bottom:12px}
+.wk-kpi{display:grid;grid-template-columns:88px 1fr 130px 78px;gap:8px;align-items:center;
+  padding:5px 0;font-size:12px}
+.wk-kpi-l{color:#55556b;font-weight:700}
+.wk-kpi-bar{position:relative;height:14px;background:#f0f0f8;border-radius:7px;overflow:hidden}
+.wk-kpi-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.wk-kpi-bar i.ok{background:#4f87f7}
+.wk-kpi-bar i.warn{background:#f0b429}
+.wk-kpi-bar i.ng{background:#e05a4f}
+.wk-kpi-bar u{position:absolute;top:0;bottom:0;width:2px;background:#1a1a2e;opacity:.55;margin-left:-1px}
+.wk-kpi-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-kpi-v b{font-weight:800;color:#1a1a2e}
+.wk-kpi-v span{color:#8a8aa0;font-size:11px}
+.wk-kpi-p{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-kpi-p.ok{color:#2f6fd0}.wk-kpi-p.warn{color:#a06400}.wk-kpi-p.ng{color:#b3261e}
+.wk-diff{font-size:10.5px;margin-left:4px;font-weight:700}
+.wk-diff.up{color:#2f6fd0}.wk-diff.down{color:#b3261e}
+.wk-dists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:700px){.wk-dists{grid-template-columns:1fr}}
+.wk-dist{background:#f7f7fc;border-radius:10px;padding:9px 11px;min-width:0}
+.wk-dist-h{font-size:12px;font-weight:800;color:#1a1a2e;margin-bottom:6px}
+.wk-dist-h span{font-size:10.5px;font-weight:600;color:#8a8aa0;margin-left:6px}
+.wk-dist-row{display:grid;grid-template-columns:86px 1fr 46px;gap:6px;align-items:center;
+  font-size:11.5px;padding:2px 0;cursor:pointer;border-radius:5px}
+.wk-dist-row:hover{background:#ececf7}
+.wk-dist-l{color:#55556b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-dist-bar{height:10px;background:#e6e6f0;border-radius:5px;overflow:hidden}
+.wk-dist-bar i{display:block;height:100%;border-radius:5px}
+.wk-dist-bar i.ok{background:#4f87f7}.wk-dist-bar i.mid{background:#9aa6c4}.wk-dist-bar i.ng{background:#e05a4f}
+.wk-dist-n{text-align:right;font-weight:800;color:#1a1a2e;font-variant-numeric:tabular-nums}
+.wk-dist-n small{font-size:9.5px;font-weight:600;color:#8a8aa0;margin-left:1px}
+.wk-dist-sub{font-size:11px;color:#8a8aa0;cursor:pointer;padding:3px 0}
+.wk-dist-sub b{color:#b3261e}
+.wk-dist-stores{margin:4px 0 6px}
+.wk-none{font-size:11px;color:#8a8aa0;padding:4px 0}
+.wk-mini{width:100%;border-collapse:collapse;font-size:11px;background:#fff;border-radius:8px;overflow:hidden}
+.wk-mini th,.wk-mini td{padding:3px 6px;border-bottom:1px solid #ececf4;text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-mini th{font-size:10px;color:#8a8aa0;font-weight:700;background:#f7f7fc}
+.wk-mini th:first-child,.wk-mini td:first-child{text-align:left;white-space:normal}
+.wk-mini td.wk-s{color:#1a1a2e;font-weight:700}
+.wk-stale{display:inline-block;font-size:9.5px;font-weight:700;color:#92400e;background:#fffbeb;
+  border:1px solid #fcd34d;border-radius:999px;padding:0 6px;margin-left:5px}
+.wk-ref{background:#f7f7fc;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11.5px;
+  color:#55556b;line-height:1.9}
+.wk-ref span{color:#8a8aa0;margin-right:6px}
+.wk-ref b{color:#1a1a2e;font-weight:800}
+.wk-causes{display:flex;flex-direction:column;gap:8px}
+.wk-cause{border:1px solid #ececf4;border-radius:11px;padding:10px 12px;background:#fff}
+.wk-cause.top{border:2px solid #e05a4f;background:#fff7f6}
+.wk-cause.ok{background:#f3faf5;border-color:#cde9d6}
+.wk-cause-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wk-cause-k{font-size:11px;font-weight:800;color:#fff;background:#8a8aa0;border-radius:6px;padding:1px 7px}
+.wk-cause.top .wk-cause-k{background:#e05a4f}
+.wk-cause-h b{font-size:13px;color:#1a1a2e}
+.wk-cause-top{font-size:10.5px;font-weight:800;color:#b3261e;background:#fde4e1;border-radius:999px;padding:1px 8px}
+.wk-cause-n{margin-left:auto;font-size:17px;font-weight:800;color:#1a1a2e}
+.wk-cause-n small{font-size:10px;color:#8a8aa0;margin-left:1px}
+.wk-cause-cond{font-size:11px;color:#8a8aa0;margin-top:3px}
+.wk-cause-todo{font-size:12px;color:#44445a;line-height:1.75;margin-top:6px}
+.wk-cause-todo span{display:inline-block;font-size:10.5px;font-weight:800;color:#2f6fd0;background:#e8f0fb;
+  border-radius:5px;padding:1px 7px;margin-right:6px}
+.wk-cause-more{font-size:11.5px;color:#2f6fd0;cursor:pointer;margin-top:7px;font-weight:700}
+.wk-cause-more:hover{text-decoration:underline}
+.wk-bm{font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;
+  padding:5px 9px;margin-top:5px}
+.wk-sec{background:#fff;border:1px solid #ececf4;border-radius:14px;padding:14px 16px;margin-top:16px}
+.wk-sec-h{font-size:14px;font-weight:800;color:#1a1a2e;margin-bottom:10px}
+.wk-sec-h span{font-size:11px;font-weight:600;color:#8a8aa0;margin-left:8px}
+.wk-filter{font-size:12px;color:#55556b;margin-bottom:8px}
+.wk-filter select{font-size:12px;padding:4px 8px;border:1.5px solid #e0e0ec;border-radius:7px;
+  font-family:inherit;background:#fff}
+.wk-table-wrap{overflow-x:auto}
+.wk-table{width:100%;border-collapse:collapse;font-size:12px}
+.wk-table th,.wk-table td{padding:5px 8px;border-bottom:1px solid #ececf4;text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-table th{font-size:10.5px;color:#8a8aa0;font-weight:700;background:#f7f7fc;position:sticky;top:0}
+.wk-table th:first-child,.wk-table td:first-child{text-align:left}
+.wk-table td.wk-s{font-weight:700;color:#1a1a2e}
+.wk-link{cursor:pointer}
+.wk-link:hover{color:#667eea;text-decoration:underline}
+.wk-flag{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;margin-left:3px}
+.wk-flag.fA{background:#e8f0fb;color:#24508a}
+.wk-flag.fB{background:#fde4e1;color:#b3261e}
+.wk-flag.fC{background:#fff1d6;color:#a06400}
+.wk-flag.fD{background:#f3e8fb;color:#6b21a8}
+.wk-flag.fok{background:#e3f3e8;color:#1e7a3c}
+.wk-flag.fbm{background:#eef2ff;color:#4338ca}
+.wk-stale-td{color:#92400e;font-weight:700}
 /* ▼ ②店舗の課題：今月の達成プラン（依頼57） */
 .issue-subtabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 .issue-subtabs button{border:1.5px solid #e0e0ec;background:#fff;padding:9px 16px;border-radius:10px;
@@ -2463,16 +2566,21 @@ body.mobile .side-menu-overlay{display:block!important}
       <div id="issuesBody" style="display:none"></div>
     </div>
 
-    <!-- ③ 週次の進捗・対策メモ -->
+    <!-- ③ 週次（今週の進捗／週ごとの表） -->
     <div id="trackerView" style="display:none">
       <div class="page-head">
         <div>
-          <div class="page-title">📅 週次の進捗・対策メモ</div>
-          <div class="page-meta" id="trackerMeta">週ごとの着地見込と、店舗ごとのロープレ・サロボ修正の予定と結果</div>
+          <div class="page-title">📅 週次　今週の進捗</div>
+          <div class="page-meta" id="trackerMeta">理想進捗との比べ方と、原因ごとの店数・対策</div>
         </div>
       </div>
+      <nav class="issue-subtabs" id="trackerSubTabs" role="tablist" aria-label="週次の表示">
+        <button role="tab" data-tsub="week"  aria-selected="true"  onclick="switchTrackerSub('week')">今週の進捗</button>
+        <button role="tab" data-tsub="table" aria-selected="false" onclick="switchTrackerSub('table')">週ごとの表・対策メモ</button>
+      </nav>
       <div id="trackerUdStatus"></div>
-      <div id="trackerBody"></div>
+      <div id="weeklyBody"></div>
+      <div id="trackerBody" style="display:none"></div>
     </div>
 
     <!-- ④ 投資回収 -->
@@ -2997,6 +3105,7 @@ const LS_ST_KEY        = 'limeFit_storeType';
 const LS_TS_KEY        = 'limeFit_updatedAt';
 const LS_ACTUAL_KEY    = 'limeFit_actualData';
 const LS_PRICE_KEY     = 'limeFit_kaisukenPrices'; // 回数券の価格表（依頼57）
+const LS_WEEKLY_KEY    = 'limeFit_weeklyProgress'; // 今週の進捗（依頼64）
 const LS_CACHE_KEY     = 'limeFit_cachedMonths'; // キャッシュ済み月一覧
 const LS_BOOTSTRAP_KEY = 'limeFit_bootstrapped'; // 全期間データ取得済みフラグ
 const LS_SS_KEY        = 'limeFit_storeShort';     // フル名→略称マップ
@@ -3254,6 +3363,11 @@ async function fetchData(){
     DATA.legacy_months         = json.legacy_months||[];
     // ▼ 回数券の価格表（依頼57）。達成プランの提案に使う
     DATA.kaisuken_prices       = json.kaisuken_prices||null;
+    // ▼ 今週の進捗（依頼64）。理想との比較・分布・原因と対策（GASで集計したもの）
+    DATA.weekly_progress       = json.weekly_progress||null;
+    if (json.weekly_progress) {
+      try { localStorage.setItem(LS_WEEKLY_KEY, JSON.stringify(json.weekly_progress)); } catch(e){}
+    }
     if (json.kaisuken_prices) {
       try { localStorage.setItem(LS_PRICE_KEY, JSON.stringify(json.kaisuken_prices)); } catch(e){}
     }
@@ -3353,6 +3467,8 @@ function loadSavedTargets(){
   if(cm){ try{ DATA.store_closed_month=JSON.parse(cm); }catch(e){} }
   const kp=localStorage.getItem(LS_PRICE_KEY);
   if(kp){ try{ DATA.kaisuken_prices=JSON.parse(kp); }catch(e){} }
+  const wk=localStorage.getItem(LS_WEEKLY_KEY);
+  if(wk){ try{ DATA.weekly_progress=JSON.parse(wk); }catch(e){} }
   if(actual){
     try{
       const ad=JSON.parse(actual);
@@ -3684,7 +3800,7 @@ function applyKpiFilterChange(){
   if(document.getElementById('analysisView').style.display!=='none') renderAnalysis();
   if(document.getElementById('rankingView').style.display !=='none') renderRanking();
   if(issuesViewOpen()) { try { renderIssuesPage(); } catch(e){} }
-  if(trackerViewOpen()) { try { renderTrackerPage(); } catch(e){} }
+  if(trackerViewOpen()) { try { renderTrackerView(); } catch(e){} }
 }
 /* サイドパネル内のチップ＋一覧ヘッダーの適用中チップを描画 */
 function renderKpiFilterChips(){
@@ -3735,7 +3851,7 @@ function selectBrand(k){
   if(document.getElementById('analysisView').style.display!=='none') renderAnalysis();
   if(document.getElementById('rankingView').style.display !=='none') renderRanking();
   if(issuesViewOpen()) { try { renderIssuesPage(); } catch(e){} }
-  if(trackerViewOpen()) { try { renderTrackerPage(); } catch(e){} }
+  if(trackerViewOpen()) { try { renderTrackerView(); } catch(e){} }
   if(typeof syncSidePanelSections==='function') syncSidePanelSections();
 }
 
@@ -3760,7 +3876,7 @@ function selectPerson(p){
   if(document.getElementById('analysisView').style.display!=='none') renderAnalysis();
   if(document.getElementById('rankingView').style.display !=='none') renderRanking();
   if(issuesViewOpen()) { try { renderIssuesPage(); } catch(e){} }
-  if(trackerViewOpen()) { try { renderTrackerPage(); } catch(e){} }
+  if(trackerViewOpen()) { try { renderTrackerView(); } catch(e){} }
 }
 function selectStoreType(t){
   curStoreType=t;
@@ -3774,7 +3890,7 @@ function selectStoreType(t){
   if(document.getElementById('analysisView').style.display!=='none') renderAnalysis();
   if(document.getElementById('rankingView').style.display !=='none') renderRanking();
   if(issuesViewOpen()) { try { renderIssuesPage(); } catch(e){} }
-  if(trackerViewOpen()) { try { renderTrackerPage(); } catch(e){} }
+  if(trackerViewOpen()) { try { renderTrackerView(); } catch(e){} }
 }
 
 function fmt(v){return'¥'+Math.round(v).toLocaleString('ja-JP')}
@@ -6896,7 +7012,7 @@ function switchMainTab(tab, opts) {
   if (tab === 'issues') { try { renderIssuesView(); } catch(e){ console.warn('店舗の課題を出せません', e); } }
   if (tab === 'tracker') {
     try { renderUdStatus('trackerUdStatus'); } catch(e){}
-    try { renderTrackerPage(); } catch(e){ console.warn('週次の進捗を出せません', e); }
+    try { renderTrackerView(); } catch(e){ console.warn('週次の進捗を出せません', e); }
   }
   if (tab === 'payback') {
     try { renderUdStatus('paybackUdStatus'); } catch(e){}
@@ -7918,6 +8034,369 @@ function buildIssueBoard(month) {
 
   return { month: month, months: months, all: all, bench: bench,
            over_bl: overBL.length, over_lift: overLift.length, over_direct: overD.length };
+}
+
+/* ============================================================
+ *  ③ 週次：今週の進捗（依頼64）
+ *  ------------------------------------------------------------
+ *  毎週チームで見る資料。理想進捗との比較・店数の分布・原因と対策。
+ *
+ *  ★数字と文言はすべて data.json の weekly_progress（GASの WEEKLY_* 定数）から来る。
+ *    この画面には基準を直書きしない。基準を変えるときは gas/main.gs の定数を直す。
+ * ============================================================ */
+let curTrackerSub = 'week';     // 'week'（今週の進捗）／'table'（週ごとの表）
+let wkPerson = '';              // 店ごとの一覧の担当SV絞り込み（空＝すべて）
+
+function wkData() {
+  const w = DATA && DATA.weekly_progress;
+  return (w && w.groups && w.groups.length) ? w : null;
+}
+
+function wkYen(v) { return Math.round(v || 0).toLocaleString('ja-JP') + '円'; }
+function wkMan(v) {
+  const m = (v || 0) / 10000;
+  const r = Math.abs(m - Math.round(m)) < 0.05 ? Math.round(m) : Math.round(m * 10) / 10;
+  return r.toLocaleString('ja-JP') + '万円';
+}
+function wkNum(v, d) {
+  const k = Math.pow(10, d == null ? 1 : d);
+  return (Math.round((v || 0) * k) / k).toLocaleString('ja-JP');
+}
+function wkPct(v) { return (Math.round((v || 0) * 10) / 10) + '%'; }
+/** 達成率の色（青＝理想以上／黄＝70%以上／赤＝70%未満） */
+function wkTone(ratio) { return ratio >= 1 ? 'ok' : (ratio >= 0.7 ? 'warn' : 'ng'); }
+
+/** 時点より2日以上前で止まっている店か */
+function wkStale(last, asof) {
+  if (!last || !asof) return false;
+  const a = new Date(asof.replace(/-/g, '/'));
+  const b = new Date(String(last).replace(/-/g, '/'));
+  if (isNaN(a) || isNaN(b)) return false;
+  return (a - b) / 86400000 >= 2;
+}
+function wkDayLabel(last) {
+  const p = String(last || '').split('-');
+  return p.length >= 3 ? (parseInt(p[1], 10) + '/' + parseInt(p[2], 10)) : String(last || '');
+}
+
+/* ── 項目ごとの横棒（理想に対して何%か）──
+ *   棒のいっぱいが理想の133%。理想（100%）の線は棒の75%の位置に出るので、
+ *   理想を超えているかどうかが見てすぐ分かる。 */
+const WK_BAR_FULL = 1.33;
+function wkKpiRow(label, actual, ideal, ratio, fmt, diff, diffFmt) {
+  const tone = wkTone(ratio);
+  const pct  = Math.round(ratio * 100);
+  const w    = Math.max(2, Math.min(100, ratio / WK_BAR_FULL * 100));
+  let d = '';
+  if (diff != null && isFinite(diff) && Math.abs(diff) > 0.0001) {
+    const up = diff > 0;
+    d = '<span class="wk-diff ' + (up ? 'up' : 'down') + '">' + (up ? '↑' : '↓')
+      + (diffFmt ? diffFmt(Math.abs(diff)) : wkNum(Math.abs(diff))) + '</span>';
+  }
+  return '<div class="wk-kpi">'
+       + '<div class="wk-kpi-l">' + escHtml(label) + '</div>'
+       + '<div class="wk-kpi-bar"><i class="' + tone + '" style="width:' + w.toFixed(1) + '%"></i>'
+       + '<u style="left:' + (100 / WK_BAR_FULL).toFixed(1) + '%"></u></div>'
+       + '<div class="wk-kpi-v"><b>' + fmt(actual) + '</b><span>／' + fmt(ideal) + '</span></div>'
+       + '<div class="wk-kpi-p ' + tone + '">' + pct + '%' + d + '</div>'
+       + '</div>';
+}
+
+/* ── 分布（横棒＋店数。クリックで店の一覧）── */
+function wkDistBlock(wp, g, key, title, note) {
+  const list = (g.dist && g.dist[key]) || [];
+  const max = Math.max.apply(null, list.map(function (b) { return b.n; }).concat([1]));
+  const byStore = {};
+  wp.stores.forEach(function (x) { byStore[x.s] = x; });
+  let h = '<div class="wk-dist"><div class="wk-dist-h">' + escHtml(title)
+        + (note ? '<span>' + escHtml(note) + '</span>' : '') + '</div>';
+  list.forEach(function (b, i) {
+    const id = 'wkd_' + g.key + '_' + key + '_' + i;
+    const good = (i === 0);
+    h += '<div class="wk-dist-row" onclick="wkToggle(\'' + id + '\')" title="クリックで店の一覧">'
+       + '<div class="wk-dist-l">' + escHtml(b.label) + '</div>'
+       + '<div class="wk-dist-bar"><i class="' + (good ? 'ok' : (i === list.length - 1 ? 'ng' : 'mid'))
+       + '" style="width:' + Math.round(b.n / max * 100) + '%"></i></div>'
+       + '<div class="wk-dist-n">' + b.n + '<small>店</small></div></div>'
+       + '<div class="wk-dist-stores" id="' + id + '" style="display:none">'
+       + (b.stores && b.stores.length
+            ? wkStoreMiniTable(b.stores.map(function (s) { return byStore[s]; }).filter(Boolean), wp)
+            : '<div class="wk-none">店がありません</div>')
+       + '</div>';
+  });
+  if (key === 'rate' && g.dist.rate_zero != null) {
+    const id = 'wkd_' + g.key + '_rate0';
+    h += '<div class="wk-dist-sub" onclick="wkToggle(\'' + id + '\')">'
+       + '　うち契約率0%の店　<b>' + g.dist.rate_zero + '店</b></div>'
+       + '<div class="wk-dist-stores" id="' + id + '" style="display:none">'
+       + wkStoreMiniTable((g.dist.rate_zero_stores || []).map(function (s) { return byStore[s]; }).filter(Boolean), wp)
+       + '</div>';
+  }
+  return h + '</div>';
+}
+
+/** 店の一覧（小さい表）。店名・担当SV・新規・契約数・率・単価 */
+function wkStoreMiniTable(list, wp) {
+  if (!list || !list.length) return '<div class="wk-none">店がありません</div>';
+  let h = '<table class="wk-mini"><thead><tr><th>店</th><th>担当SV</th><th>新規</th>'
+        + '<th>契約数</th><th>契約率</th><th>契約単価</th></tr></thead><tbody>';
+  list.slice().sort(function (a, b) { return (b.c - a.c) || (b.n - a.n); }).forEach(function (x) {
+    h += '<tr><td class="wk-s">' + escHtml(dispName(x.s))
+       + (wkStale(x.last, wp.asof) ? '<span class="wk-stale">データは' + wkDayLabel(x.last) + 'まで</span>' : '')
+       + '</td><td>' + escHtml(x.p || '—') + '</td>'
+       + '<td>' + x.n + '</td><td>' + x.c + '</td>'
+       + '<td>' + (x.r == null ? '—' : wkPct(x.r)) + '</td>'
+       + '<td>' + (x.u == null ? '—' : wkYen(x.u)) + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+/* ── 原因と対策のカード ── */
+function wkCauseCards(wp, g) {
+  const acts = (wp.config && wp.config.actions) || [];
+  const byKey = {};
+  (g.causes || []).forEach(function (c) { byKey[c.key] = c; });
+  const byStore = {};
+  wp.stores.forEach(function (x) { byStore[x.s] = x; });
+  const order = acts.slice().sort(function (a, b) {
+    if (a.key === g.top_cause) return -1;
+    if (b.key === g.top_cause) return 1;
+    return 0;
+  });
+  let h = '<div class="wk-causes">';
+  order.forEach(function (a) {
+    const c = byKey[a.key] || { n: 0, stores: [] };
+    const isTop = (a.key === g.top_cause && c.n > 0);
+    const id = 'wkc_' + g.key + '_' + a.key;
+    h += '<div class="wk-cause' + (isTop ? ' top' : '') + '">'
+       + '<div class="wk-cause-h"><span class="wk-cause-k">' + a.key + '</span>'
+       + '<b>' + escHtml(a.label) + '</b>'
+       + (isTop ? '<span class="wk-cause-top">いちばんの原因</span>' : '')
+       + '<span class="wk-cause-n">' + c.n + '<small>店</small></span></div>'
+       + '<div class="wk-cause-cond">' + escHtml(a.cond) + '</div>'
+       + '<div class="wk-cause-todo"><span>対策</span>' + escHtml(a.todo) + '</div>';
+    if (c.n > 0) {
+      h += '<div class="wk-cause-more" onclick="wkToggle(\'' + id + '\')">対象の店 ' + c.n + '店を見る</div>'
+         + '<div id="' + id + '" style="display:none">'
+         + wkStoreMiniTable(c.stores.map(function (s) { return byStore[s]; }).filter(Boolean), wp)
+         + (a.key === 'B' && c.stores.some(function (s) { return byStore[s] && byStore[s].bm; })
+              ? '<div class="wk-bm">BM会計：契約が数えられていない可能性あり</div>' : '')
+         + '</div>';
+    }
+    h += '</div>';
+  });
+  const okn = (g.ok && g.ok.n) || 0;
+  h += '<div class="wk-cause ok"><div class="wk-cause-h"><span class="wk-cause-k">—</span>'
+     + '<b>理想どおり</b><span class="wk-cause-n">' + okn + '<small>店</small></span></div>'
+     + '<div class="wk-cause-cond">どれにも当たらず、新規契約数が理想以上</div></div>';
+  return h + '</div>';
+}
+
+/* ── グループ1つぶん ── */
+function wkGroupCard(wp, g) {
+  const prev = (wp.prev && wp.prev[g.key]) || null;
+  const d = function (k) { return prev && prev[k] != null ? (g.kpi[k] - prev[k]) : null; };
+  let h = '<div class="wk-group"><div class="wk-group-h"><h3>' + escHtml(g.label) + '</h3>'
+        + '<span class="wk-group-n">' + g.stores + '店</span>'
+        + (prev ? '<span class="wk-prev">先週（' + escHtml(prev.date) + '）と比べています</span>'
+                : '<span class="wk-prev none">先週の記録はまだありません</span>')
+        + '</div>';
+
+  h += '<div class="wk-kpis">'
+     + wkKpiRow('新規', g.kpi.new, wp.ideal.new, g.ratio.new,
+                function (v) { return wkNum(v, 2) + '人'; }, d('new'),
+                function (v) { return wkNum(v, 2) + '人'; })
+     + wkKpiRow('新規契約数', g.kpi.contract, wp.ideal.contract, g.ratio.contract,
+                function (v) { return wkNum(v, 2) + '件'; }, d('contract'),
+                function (v) { return wkNum(v, 2) + '件'; })
+     + wkKpiRow('新規契約率', g.kpi.rate, wp.ideal.rate, g.ratio.rate,
+                wkPct, d('rate'), wkPct)
+     + wkKpiRow('新規契約単価', g.kpi.price, wp.ideal.price, g.ratio.price,
+                wkMan, d('price'), wkMan)
+     + wkKpiRow('売上', g.kpi.sales, wp.ideal.sales, g.ratio.sales,
+                wkMan, d('sales'), wkMan)
+     + '</div>';
+
+  h += '<div class="wk-dists">'
+     + wkDistBlock(wp, g, 'contract', '新規契約数', '全店')
+     + wkDistBlock(wp, g, 'price', '新規契約単価', '契約がある店')
+     + wkDistBlock(wp, g, 'rate', '新規契約率', '新規がいる店')
+     + wkDistBlock(wp, g, 'new', '新規数', '全店')
+     + '</div>';
+
+  // 参考値
+  const r = g.ref || {};
+  h += '<div class="wk-ref">'
+     + '<div><span>契約0件の店</span><b>' + (r.zero_contract || 0) + '店</b>'
+     + '　うち新規' + ((wp.config.cause.min_new || 5) - 1) + '人以下 <b>' + (r.zero_contract_few_new || 0) + '店</b></div>'
+     + '<div><span>前月の新規ペース（' + wp.day + '日ぶんに直した値）</span><b>'
+     + (r.prev_month_new_pace == null ? '—' : wkNum(r.prev_month_new_pace, 2) + '人')
+     + '</b>　今月 <b>' + wkNum(g.kpi.new, 2) + '人</b></div>'
+     + '<div><span>単価' + wkMan(wp.config.cause.low_price) + '以上の店だけの新規契約単価</span><b>'
+     + (r.price_over_cut == null ? '—' : wkYen(r.price_over_cut))
+     + '</b>（' + (r.price_over_cut_stores || 0) + '店・会計の入れ方の影響を除いた参考値）</div>'
+     + '</div>';
+
+  h += wkCauseCards(wp, g);
+  return h + '</div>';
+}
+
+/* ── 店ごとの一覧 ── */
+function wkStoreTable(wp) {
+  const persons = [];
+  wp.stores.forEach(function (x) { if (x.p && persons.indexOf(x.p) < 0) persons.push(x.p); });
+  persons.sort();
+  let list = wp.stores.slice();
+  if (wkPerson) list = list.filter(function (x) { return x.p === wkPerson; });
+  list.sort(function (a, b) {
+    if (a.g !== b.g) return a.g < b.g ? -1 : 1;
+    return (a.c - b.c) || (a.n - b.n);
+  });
+  const gLabel = {};
+  wp.groups.forEach(function (g) { gLabel[g.key] = g.label; });
+
+  let h = '<div class="wk-sec"><div class="wk-sec-h">店ごとの一覧'
+        + '<span>判定の順はB・C・A・D。空欄は当てはまる判定なし</span></div>'
+        + '<div class="wk-filter">担当SV：<select onchange="wkSetPerson(this.value)">'
+        + '<option value=""' + (wkPerson ? '' : ' selected') + '>すべて（' + wp.stores.length + '店）</option>';
+  persons.forEach(function (p) {
+    const n = wp.stores.filter(function (x) { return x.p === p; }).length;
+    h += '<option value="' + escHtml(p) + '"' + (wkPerson === p ? ' selected' : '') + '>'
+       + escHtml(p) + '（' + n + '店）</option>';
+  });
+  h += '</select></div>';
+  h += '<div class="wk-table-wrap"><table class="wk-table"><thead><tr>'
+     + '<th>店</th><th>グループ</th><th>担当SV</th><th>新規</th><th>契約数</th>'
+     + '<th>契約率</th><th>契約単価</th><th>判定</th><th>データの日付</th></tr></thead><tbody>';
+  list.forEach(function (x) {
+    const stale = wkStale(x.last, wp.asof);
+    h += '<tr>'
+       + '<td class="wk-s"><span class="wk-link" onclick="goToStoreDetail(' + JSON.stringify(x.s).replace(/"/g, '&quot;') + ')">'
+       + escHtml(dispName(x.s)) + '</span></td>'
+       + '<td>' + escHtml(gLabel[x.g] || x.g) + '</td>'
+       + '<td>' + escHtml(x.p || '—') + '</td>'
+       + '<td>' + x.n + '</td><td>' + x.c + '</td>'
+       + '<td>' + (x.r == null ? '—' : wkPct(x.r)) + '</td>'
+       + '<td>' + (x.u == null ? '—' : wkYen(x.u)) + '</td>'
+       + '<td>' + (x.f.length ? x.f.map(function (k) {
+             return '<span class="wk-flag f' + k + '">' + k + '</span>'; }).join('')
+           : (x.ok ? '<span class="wk-flag fok">理想どおり</span>' : '—'))
+       + (x.bm ? '<span class="wk-flag fbm">BM</span>' : '') + '</td>'
+       + '<td class="' + (stale ? 'wk-stale-td' : '') + '">' + escHtml(x.last || '—') + '</td>'
+       + '</tr>';
+  });
+  return h + '</tbody></table></div></div>';
+}
+
+function wkToggle(id) {
+  const e = document.getElementById(id);
+  if (e) e.style.display = (e.style.display === 'none' ? '' : 'none');
+}
+function wkSetPerson(v) { wkPerson = v || ''; renderWeeklyProgress(); }
+
+/* ── ページ全体 ── */
+function renderWeeklyProgress() {
+  const el = document.getElementById('weeklyBody');
+  if (!el) return;
+  const wp = wkData();
+  if (!wp) {
+    el.innerHTML = '<div class="page-ph"><p>今週の進捗は、次のデータの更新から出ます'
+      + '（毎日15時台の更新、またはGASで <code>exportToGitHub</code> を1回実行）。</p></div>';
+    return;
+  }
+  const stale = wp.stores.filter(function (x) { return wkStale(x.last, wp.asof); });
+  let h = '';
+  h += infoPanel('理想進捗と判定の基準（' + wp.asof + ' 時点）', wkCriteriaInner());
+  h += '<div class="wk-asof">'
+     + '<b>' + escHtml(wp.asof) + ' 時点</b>（' + wp.day + '日 / ' + wp.days_in_month + '日）'
+     + '　理想：新規 <b>' + wkNum(wp.ideal.new, 2) + '人</b>'
+     + '／契約 <b>' + wkNum(wp.ideal.contract, 2) + '件</b>'
+     + '／率 <b>' + wp.ideal.rate + '%</b>'
+     + '／単価 <b>' + wkMan(wp.ideal.price) + '</b>'
+     + '／売上 <b>' + wkMan(wp.ideal.sales) + '</b>'
+     + '<span class="wk-asof-sub">加盟店だけ・その月に売上がある店。直営と'
+     + escHtml((wp.config.exclude_stores || []).map(dispName).join('・')) + 'は入れていません</span>'
+     + (stale.length ? '<span class="wk-asof-sub">データが2日以上前で止まっている店 '
+         + stale.length + '店（一覧に「データは○日まで」と出ます）</span>' : '')
+     + '</div>';
+  h += '<div class="wk-groups">'
+     + wp.groups.map(function (g) { return wkGroupCard(wp, g); }).join('')
+     + '</div>';
+  h += wkStoreTable(wp);
+  el.innerHTML = h;
+  const meta = document.getElementById('trackerMeta');
+  if (meta) {
+    meta.innerHTML = escHtml(wp.asof) + ' 時点　'
+      + wp.groups.map(function (g) {
+          return escHtml(g.label) + ' <strong>' + g.stores + '店</strong>（契約 '
+               + Math.round(g.ratio.contract * 100) + '%）';
+        }).join('　／　');
+  }
+}
+
+/** ⑤判定の基準のページに出す「今週の進捗」の基準（設定から作る） */
+function wkCriteriaInner() {
+  const wp = wkData();
+  if (!wp) return '<div class="crit-sec">データの更新待ちです</div>';
+  const c = wp.config;
+  let h = '<table class="crit-table crit-formula"><tbody>'
+        + '<tr><td>理想進捗（1か月）</td><td>新規 <b>' + c.ideal_month.new + '人</b>'
+          + '／新規契約 <b>' + c.ideal_month.contract + '件</b>'
+          + '／契約率 <b>' + c.ideal_month.rate + '%</b>'
+          + '／契約単価 <b>' + wkMan(c.ideal_month.price) + '</b>'
+          + '／売上 <b>' + wkMan(c.ideal_month.sales) + '</b></td>'
+          + '<td>件数と売上は「月の値 × 時点の日 ÷ 月の日数」。率と単価は月の値のまま</td></tr>'
+        + '<tr><td>' + escHtml(wp.asof) + ' 時点の理想</td><td>新規 <b>' + wkNum(wp.ideal.new, 2) + '人</b>'
+          + '／契約 <b>' + wkNum(wp.ideal.contract, 2) + '件</b>'
+          + '／売上 <b>' + wkMan(wp.ideal.sales) + '</b></td>'
+          + '<td>' + wp.day + '日 ÷ ' + wp.days_in_month + '日</td></tr>'
+        + '<tr><td>対象の店</td><td>加盟店で、その月に売上がある店</td>'
+          + '<td>直営・撤退した店・' + escHtml((c.exclude_stores || []).join('・'))
+          + '（1店に複数ブランド）は入れません</td></tr>'
+        + '<tr><td>グループ</td><td>'
+          + (c.groups || []).map(function (g) { return escHtml(g.label); }).join('／')
+          + '</td><td>Areum・LINOは今は入れていません</td></tr>'
+        + '<tr><td>棒の色</td><td><b>青</b>＝理想以上／<b>黄</b>＝70%以上／<b>赤</b>＝70%未満</td>'
+          + '<td>実績 ÷ 理想</td></tr>'
+        + '<tr><td>分布の区切り</td><td>単価 '
+          + (c.cuts.price || []).map(function (v) { return wkMan(v); }).join('／')
+          + '　率 ' + (c.cuts.rate || []).map(function (v) { return v + '%'; }).join('／')
+          + '　新規 理想の' + Math.round((c.cuts.new_low || 0.6) * 100) + '%</td>'
+          + '<td>契約数は理想の件数で区切りが変わります</td></tr>';
+  (c.actions || []).forEach(function (a) {
+    h += '<tr><td>' + a.key + ' ' + escHtml(a.label) + '</td><td>' + escHtml(a.cond) + '</td>'
+       + '<td>' + escHtml(a.todo) + '</td></tr>';
+  });
+  h += '</tbody></table>'
+     + '<div class="crit-sec crit-note">判定は当てはまるものを全部付けます（表示の順はB・C・A・D）。'
+     + '店数がいちばん多い判定を「いちばんの原因」として赤い枠で一番上に出します。<br>'
+     + 'この値は毎日の更新のたびに「ダッシュボード入力データ」の'
+     + '<b>「' + escHtml(wp.config.snap_sheet || '週次進捗の記録') + '」</b>タブに1行ずつ残していて、'
+     + '画面では<b>先週の同じ曜日</b>との差を出しています。</div>';
+  return h;
+}
+
+/* ── サブタブ ── */
+function switchTrackerSub(k) {
+  curTrackerSub = (k === 'table') ? 'table' : 'week';
+  renderTrackerView();
+}
+function renderTrackerView() {
+  const isWeek = (curTrackerSub !== 'table');
+  const tabs = document.getElementById('trackerSubTabs');
+  if (tabs) {
+    tabs.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-selected', String(b.dataset.tsub === (isWeek ? 'week' : 'table')));
+    });
+  }
+  const wb = document.getElementById('weeklyBody');
+  const tb = document.getElementById('trackerBody');
+  if (wb) wb.style.display = isWeek ? '' : 'none';
+  if (tb) tb.style.display = isWeek ? 'none' : '';
+  const title = document.querySelector('#trackerView .page-title');
+  if (title) title.textContent = isWeek ? '📅 週次　今週の進捗' : '📅 週次の進捗・対策メモ';
+  if (isWeek) renderWeeklyProgress();
+  else renderTrackerPage();
 }
 
 /* ============================================================
@@ -9208,7 +9687,11 @@ function renderManualPage() {
      + (function(){ try { return planCriteriaInner(); }
                     catch(e){ return '<div class="crit-sec">計算できませんでした</div>'; } })()
      + '</div>';
-  h += '<div class="crit-page-sec"><div class="crit-page-title">📅 週次の進捗（③）</div>'
+  h += '<div class="crit-page-sec"><div class="crit-page-title">📅 今週の進捗（③）</div>'
+     + (function(){ try { return wkCriteriaInner(); }
+                    catch(e){ return '<div class="crit-sec">計算できませんでした</div>'; } })()
+     + '</div>';
+  h += '<div class="crit-page-sec"><div class="crit-page-title">📅 週ごとの表（③）</div>'
      + trkCriteriaInner(month, weeks) + '</div>';
   h += '<div class="crit-page-sec"><div class="crit-page-title">🧾 会計の分け方（依頼52a）</div>'
      + '<table class="crit-table crit-formula"><tbody>'

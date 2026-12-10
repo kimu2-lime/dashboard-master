@@ -518,6 +518,494 @@ function kaisukenPriceStatus() {
   Logger.log('合計 ' + p.rows_used + '件 / 価格のある行 ' + p.rows_total + '行（読んだ日 ' + p.read_at + '）');
 }
 
+// ============================================================
+//  今週の進捗（理想との比較・原因・対策）  2026-12-10 依頼64
+//  ------------------------------------------------------------
+//  毎週チームで見る資料。今までCoworkが手で数えてスライドにしていたものを、
+//  毎日の更新で自動に作る。
+//
+//  ★設定はこのブロックの定数だけ。画面（index.html）には数字を直書きしない。
+//    画面は data.json の weekly_progress.config を読んで描く。
+//
+//  対象：加盟店だけ。直営と、1店に複数ブランドが入っている店（梅田・浦和）は入れない。
+//        その月に売上がある店だけ。撤退月を過ぎた店は入れない。
+// ============================================================
+
+/** 理想進捗（1店あたり・1か月の値） */
+const WEEKLY_IDEAL = {
+  new:      25,        // 月の新規数
+  contract:  8,        // 月の新規契約数
+  rate:     35,        // 新規契約率（%）
+  price:    130000,    // 新規契約単価（円）
+  sales:    1000000    // 月の売上
+};
+
+/** グループ（あとから足せる） */
+const WEEKLY_GROUPS = [
+  { key: 'BelleLIME', label: 'Belle・LIME・LABO', brands: ['Belle', 'LIME', 'LABO'] },
+  { key: 'Lift',      label: 'Lift',              brands: ['Lift'] }
+];
+
+/** 週次の進捗に入れない店（1店に複数ブランドが入っている店）。
+ *  index.html の PLAN_BRAND_MIX と同じ店を書く。 */
+const WEEKLY_EXCLUDE_STORES = ['梅田', '浦和'];
+
+/** 分布の区切り */
+const WEEKLY_CUTS = {
+  price:   [130000, 70000, 40000],   // 単価：13万以上／7〜13万／4〜7万／4万未満
+  rate:    [35, 25, 20],             // 率：35%以上／25〜35%／20〜25%／20%未満
+  new_low: 0.6                       // 新規：理想以上／理想の60%以上／60%未満
+};
+
+/** 原因の判定 */
+const WEEKLY_CAUSE = {
+  min_new:   5,       // B・D の「新規が○人以上」
+  low_price: 40000,   // C の「単価が○円未満」
+  low_rate:  20,      // D の「契約率が○%未満」
+  new_ratio: 0.6      // A の「理想の新規 × ○」
+};
+
+/** 判定と対策の文言（ここを直せば画面も変わる） */
+const WEEKLY_ACTIONS = [
+  { key: 'B', label: '新規はいるのに契約0件', short: '契約0件',
+    cond: '新規 5人以上 かつ 新規契約 0件',
+    todo: '今週ロープレを優先して入れ、トーク動画マニュアルの最初の対象にする' },
+  { key: 'C', label: '単価が低く見える（会計を確認）', short: '単価が低い',
+    cond: '新規契約あり かつ 単価 4万円未満',
+    todo: '今週中に会計の入れ方を確認する（頭金だけ・0円の契約・消化の都度払いを「契約」で入れていないか）' },
+  { key: 'A', label: '新規が来ていない', short: '新規が少ない',
+    cond: '新規 < 理想の新規 × 0.6',
+    todo: '予約枠の空きを確認する。HPBのPV（見られた数）とCVR（予約した割合）で、'
+        + '見られていないのか予約されないのかを分け、クーポン・写真を直す' },
+  { key: 'D', label: '契約率が低い', short: '契約率が低い',
+    cond: '新規 5人以上 かつ 0% < 契約率 < 20%',
+    todo: '施術説明動画を優先して入れ、カウンセリングとクロージングを見直す' }
+];
+
+/** 入力データのタブ名と列（毎日1行ずつ残す） */
+const WEEKLY_SNAP_SHEET = '週次進捗の記録';
+const WEEKLY_SNAP_COLS = [
+  '日付', '月', 'グループ', '店数',
+  '新規/店', '新規契約数/店', '新規契約率', '新規契約単価', '売上/店',
+  '理想新規', '理想契約数', '理想売上',
+  '契約0件', '契約1件', '契約2件', '契約理想以上',
+  '単価13万以上', '単価7-13万', '単価4-7万', '単価4万未満',
+  '率35%以上', '率25-35%', '率20-25%', '率20%未満', 'うち率0%',
+  '新規理想以上', '新規60%以上', '新規60%未満',
+  'A新規が少ない', 'B契約0件', 'C単価が低い', 'D契約率が低い', '理想どおり',
+  '更新日時'
+];
+
+/** 店の略称 → ブランド（画面の detectBrand と同じ考え方） */
+function weeklyBrandOf_(name) {
+  const raw = String(name == null ? '' : name).trim();
+  // 先頭の【…】［…］（…）を取る
+  const norm = raw.replace(/^\s*[\[［【（(][^\]］】）)]*[\]］】）)]\s*/g, '').trim().toLowerCase();
+  const brands = [];
+  WEEKLY_GROUPS.forEach(function (g) {
+    g.brands.forEach(function (b) { if (brands.indexOf(b) < 0) brands.push(b); });
+  });
+  for (let i = 0; i < brands.length; i++) {
+    if (norm.indexOf(brands[i].toLowerCase()) === 0) return brands[i];
+  }
+  return '';
+}
+
+function weeklyRound_(v, d) {
+  const k = Math.pow(10, d || 0);
+  return Math.round((v || 0) * k) / k;
+}
+
+/**
+ * 今週の進捗を作る。
+ *   actual … 月→店→数字（normalized_actual）
+ * 戻り値は data.json の weekly_progress に入れるもの。作れなければ null。
+ */
+function buildWeeklyProgress_(actual, store_type, store_person, store_closed_month) {
+  const months = Object.keys(actual || {}).sort();
+  if (!months.length) return null;
+  const month = months[months.length - 1];
+  const rows = actual[month] || {};
+  if (!Object.keys(rows).length) return null;
+
+  // ── 時点（その月の last_date の全店の最大）──
+  let last = '';
+  Object.keys(rows).forEach(function (s) {
+    const d = rows[s] && rows[s].last_date;
+    if (d && String(d) > last) last = String(d);
+  });
+  const y = parseInt(month.slice(0, 4), 10);
+  const m = parseInt(month.slice(4, 6), 10);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  let day = 0;
+  if (last && last.slice(0, 4) + last.slice(5, 7) === month) day = parseInt(last.slice(8, 10), 10);
+  if (!day) day = Math.min(daysInMonth, (new Date()).getDate());
+  day = Math.max(1, Math.min(daysInMonth, day));
+  const part = day / daysInMonth;
+
+  const ideal = {
+    new:      WEEKLY_IDEAL.new * part,
+    contract: WEEKLY_IDEAL.contract * part,
+    rate:     WEEKLY_IDEAL.rate,          // 率はそのまま
+    price:    WEEKLY_IDEAL.price,         // 単価もそのまま
+    sales:    WEEKLY_IDEAL.sales * part
+  };
+
+  // ── 対象の店 ──
+  const exclude = {};
+  WEEKLY_EXCLUDE_STORES.forEach(function (s) { exclude[s] = true; });
+  const groupOf = {};
+  WEEKLY_GROUPS.forEach(function (g) {
+    g.brands.forEach(function (b) { groupOf[b] = g.key; });
+  });
+
+  const stores = [];
+  Object.keys(rows).forEach(function (s) {
+    if ((store_type || {})[s] !== '加盟') return;                 // 加盟店だけ
+    if (exclude[s]) return;                                       // 梅田・浦和
+    const closed = (store_closed_month || {})[s];
+    if (closed && String(month) > String(closed)) return;         // 撤退した店
+    const r = rows[s] || {};
+    if ((r.total_sales || 0) <= 0) return;                        // その月に売上がある店
+    const g = groupOf[weeklyBrandOf_(s)];
+    if (!g) return;                                               // Areum・LINOなどは今は入れない
+    const nNew = r.new_count || 0;
+    const nCon = r.new_contract_count || 0;
+    const amt  = r.new_contract_sales || 0;
+    stores.push({
+      s: s, g: g,
+      p: (store_person || {})[s] || '',
+      n: nNew, c: nCon,
+      r: nNew > 0 ? weeklyRound_(nCon / nNew * 100, 1) : null,
+      u: nCon > 0 ? Math.round(amt / nCon) : null,
+      amt: amt,
+      sales: r.total_sales || 0,
+      last: r.last_date || '',
+      bm: !!r.has_bm,
+      f: []        // 判定（B/C/A/D）。下で入れる
+    });
+  });
+  if (!stores.length) return null;
+
+  // ── 店ごとの判定（表の順＝B・C・A・D）──
+  stores.forEach(function (x) {
+    if (x.n >= WEEKLY_CAUSE.min_new && x.c === 0) x.f.push('B');
+    if (x.c > 0 && x.u != null && x.u < WEEKLY_CAUSE.low_price) x.f.push('C');
+    if (x.n < ideal.new * WEEKLY_CAUSE.new_ratio) x.f.push('A');
+    if (x.n >= WEEKLY_CAUSE.min_new && x.r != null && x.r > 0 && x.r < WEEKLY_CAUSE.low_rate) x.f.push('D');
+    x.ok = (x.f.length === 0 && x.c >= ideal.contract);
+  });
+
+  // ── 前月の新規ペース（参考値）──
+  const prevYm = (function () {
+    const py = (m === 1) ? y - 1 : y;
+    const pm = (m === 1) ? 12 : m - 1;
+    return String(py) + ('0' + pm).slice(-2);
+  })();
+  const prevRows = actual[prevYm] || {};
+  const prevDays = new Date(parseInt(prevYm.slice(0, 4), 10), parseInt(prevYm.slice(4, 6), 10), 0).getDate();
+
+  // ── グループごとに集計 ──
+  const groups = WEEKLY_GROUPS.map(function (g) {
+    const list = stores.filter(function (x) { return x.g === g.key; });
+    const n = list.length;
+    const sum = function (f) { let t = 0; list.forEach(function (x) { t += f(x) || 0; }); return t; };
+    const sNew = sum(function (x) { return x.n; });
+    const sCon = sum(function (x) { return x.c; });
+    const sAmt = sum(function (x) { return x.amt; });
+    const sSal = sum(function (x) { return x.sales; });
+    const kpi = {
+      new:      n > 0 ? sNew / n : 0,
+      contract: n > 0 ? sCon / n : 0,
+      rate:     sNew > 0 ? sCon / sNew * 100 : 0,
+      price:    sCon > 0 ? sAmt / sCon : 0,
+      sales:    n > 0 ? sSal / n : 0
+    };
+    const ratio = {};
+    ['new', 'contract', 'rate', 'price', 'sales'].forEach(function (k) {
+      ratio[k] = ideal[k] > 0 ? kpi[k] / ideal[k] : 0;
+    });
+
+    // 分布：新規契約数（理想の件数で区切りを変える）
+    const thr = Math.max(1, Math.ceil(ideal.contract));
+    const distContract = [];
+    if (thr >= 3)      distContract.push({ label: thr + '件以上', min: thr });
+    else if (thr === 2) distContract.push({ label: '2件以上', min: 2 });
+    else                distContract.push({ label: '1件以上', min: 1 });
+    if (thr >= 3) distContract.push({ label: '2件', eq: 2 });
+    if (thr >= 2) distContract.push({ label: '1件', eq: 1 });
+    distContract.push({ label: '0件', eq: 0 });
+    const dc = distContract.map(function (b) {
+      const hit = list.filter(function (x) {
+        return (b.min != null) ? x.c >= b.min : x.c === b.eq;
+      });
+      return { label: b.label, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
+    });
+
+    // 分布：単価（契約がある店）
+    const pc = WEEKLY_CUTS.price;
+    const withC = list.filter(function (x) { return x.c > 0 && x.u != null; });
+    const dp = [
+      { label: Math.round(pc[0] / 10000) + '万円以上', lo: pc[0], hi: null },
+      { label: Math.round(pc[1] / 10000) + '〜' + Math.round(pc[0] / 10000) + '万円', lo: pc[1], hi: pc[0] },
+      { label: Math.round(pc[2] / 10000) + '〜' + Math.round(pc[1] / 10000) + '万円', lo: pc[2], hi: pc[1] },
+      { label: Math.round(pc[2] / 10000) + '万円未満', lo: null, hi: pc[2] }
+    ].map(function (b) {
+      const hit = withC.filter(function (x) {
+        return (b.lo == null || x.u >= b.lo) && (b.hi == null || x.u < b.hi);
+      });
+      return { label: b.label, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
+    });
+
+    // 分布：契約率（新規がいる店）
+    const rc = WEEKLY_CUTS.rate;
+    const withN = list.filter(function (x) { return x.n > 0 && x.r != null; });
+    const dr = [
+      { label: rc[0] + '%以上', lo: rc[0], hi: null },
+      { label: rc[1] + '〜' + rc[0] + '%', lo: rc[1], hi: rc[0] },
+      { label: rc[2] + '〜' + rc[1] + '%', lo: rc[2], hi: rc[1] },
+      { label: rc[2] + '%未満', lo: null, hi: rc[2] }
+    ].map(function (b) {
+      const hit = withN.filter(function (x) {
+        return (b.lo == null || x.r >= b.lo) && (b.hi == null || x.r < b.hi);
+      });
+      return { label: b.label, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
+    });
+    const zero = withN.filter(function (x) { return x.r === 0; });
+
+    // 分布：新規数
+    const dn = [
+      { label: '理想以上', lo: ideal.new, hi: null },
+      { label: '理想の' + Math.round(WEEKLY_CUTS.new_low * 100) + '%以上', lo: ideal.new * WEEKLY_CUTS.new_low, hi: ideal.new },
+      { label: Math.round(WEEKLY_CUTS.new_low * 100) + '%未満', lo: null, hi: ideal.new * WEEKLY_CUTS.new_low }
+    ].map(function (b) {
+      const hit = list.filter(function (x) {
+        return (b.lo == null || x.n >= b.lo) && (b.hi == null || x.n < b.hi);
+      });
+      return { label: b.label, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
+    });
+
+    // 原因ごとの店数
+    const causes = WEEKLY_ACTIONS.map(function (a) {
+      const hit = list.filter(function (x) { return x.f.indexOf(a.key) >= 0; });
+      return { key: a.key, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
+    });
+    const okList = list.filter(function (x) { return x.ok; });
+    // いちばんの原因＝店数がいちばん多いもの。同じ数なら表の順（B・C・A・D）が先
+    let top = '', topN = 0;
+    causes.forEach(function (c) { if (c.n > topN) { topN = c.n; top = c.key; } });
+
+    // 参考値
+    const zeroC = list.filter(function (x) { return x.c === 0; });
+    const zeroFew = zeroC.filter(function (x) { return x.n < WEEKLY_CAUSE.min_new; });
+    const overP = list.filter(function (x) { return x.c > 0 && x.u != null && x.u >= WEEKLY_CAUSE.low_price; });
+    let opAmt = 0, opCon = 0;
+    overP.forEach(function (x) { opAmt += x.amt; opCon += x.c; });
+    // 前月の新規ペース（同じ条件の店で、前月の1店あたり新規 ÷ 前月の日数 × 時点の日）
+    let pN = 0, pCnt = 0;
+    list.forEach(function (x) {
+      const pr = prevRows[x.s];
+      if (pr && (pr.total_sales || 0) > 0) { pN += pr.new_count || 0; pCnt++; }
+    });
+
+    return {
+      key: g.key, label: g.label, stores: n,
+      kpi: {
+        new:      weeklyRound_(kpi.new, 2),
+        contract: weeklyRound_(kpi.contract, 2),
+        rate:     weeklyRound_(kpi.rate, 1),
+        price:    Math.round(kpi.price),
+        sales:    Math.round(kpi.sales)
+      },
+      ratio: {
+        new:      weeklyRound_(ratio.new, 3),
+        contract: weeklyRound_(ratio.contract, 3),
+        rate:     weeklyRound_(ratio.rate, 3),
+        price:    weeklyRound_(ratio.price, 3),
+        sales:    weeklyRound_(ratio.sales, 3)
+      },
+      sums: { new: sNew, contract: sCon, amount: sAmt, sales: sSal },
+      dist: { contract: dc, price: dp, rate: dr, new: dn, rate_zero: zero.length,
+              rate_zero_stores: zero.map(function (x) { return x.s; }) },
+      causes: causes,
+      ok: { n: okList.length, stores: okList.map(function (x) { return x.s; }) },
+      top_cause: top,
+      ref: {
+        zero_contract: zeroC.length,
+        zero_contract_few_new: zeroFew.length,
+        prev_month_new_pace: pCnt > 0 ? weeklyRound_(pN / pCnt / prevDays * day, 2) : null,
+        prev_month_stores: pCnt,
+        price_over_cut: opCon > 0 ? Math.round(opAmt / opCon) : null,
+        price_over_cut_stores: overP.length
+      }
+    };
+  });
+
+  return {
+    month: month,
+    asof: last,
+    day: day,
+    days_in_month: daysInMonth,
+    ideal: {
+      new:      weeklyRound_(ideal.new, 2),
+      contract: weeklyRound_(ideal.contract, 2),
+      rate:     ideal.rate,
+      price:    ideal.price,
+      sales:    Math.round(ideal.sales)
+    },
+    config: {
+      ideal_month: WEEKLY_IDEAL,
+      groups: WEEKLY_GROUPS,
+      exclude_stores: WEEKLY_EXCLUDE_STORES,
+      cuts: WEEKLY_CUTS,
+      cause: WEEKLY_CAUSE,
+      actions: WEEKLY_ACTIONS,
+      snap_sheet: WEEKLY_SNAP_SHEET
+    },
+    groups: groups,
+    stores: stores.map(function (x) {
+      return { s: x.s, g: x.g, p: x.p, n: x.n, c: x.c, r: x.r, u: x.u,
+               sales: x.sales, last: x.last, bm: x.bm, f: x.f, ok: x.ok };
+    }),
+    prev: null      // 先週の同じ曜日。下で入れる
+  };
+}
+
+// ------------------------------------------------------------
+//  毎週の記録（スナップショット）
+// ------------------------------------------------------------
+
+/** 1グループぶんの記録の行を作る */
+function weeklySnapRow_(wp, g, now) {
+  const d = function (list, i) { return (list && list[i]) ? list[i].n : 0; };
+  const cause = function (k) {
+    const c = (g.causes || []).filter(function (x) { return x.key === k; })[0];
+    return c ? c.n : 0;
+  };
+  // 契約数の分布は「理想以上／2件／1件／0件」の順。短いときは後ろから合わせる
+  const dc = g.dist.contract;
+  const over = dc[0] ? dc[0].n : 0;
+  const two  = (dc.filter(function (x) { return x.label === '2件'; })[0] || {}).n || 0;
+  const one  = (dc.filter(function (x) { return x.label === '1件'; })[0] || {}).n || 0;
+  const zero = (dc.filter(function (x) { return x.label === '0件'; })[0] || {}).n || 0;
+  return [
+    wp.asof, wp.month, g.label, g.stores,
+    g.kpi.new, g.kpi.contract, g.kpi.rate, g.kpi.price, g.kpi.sales,
+    wp.ideal.new, wp.ideal.contract, wp.ideal.sales,
+    zero, one, two, over,
+    d(g.dist.price, 0), d(g.dist.price, 1), d(g.dist.price, 2), d(g.dist.price, 3),
+    d(g.dist.rate, 0), d(g.dist.rate, 1), d(g.dist.rate, 2), d(g.dist.rate, 3), g.dist.rate_zero,
+    d(g.dist.new, 0), d(g.dist.new, 1), d(g.dist.new, 2),
+    cause('A'), cause('B'), cause('C'), cause('D'), g.ok.n,
+    now
+  ];
+}
+
+/**
+ * 記録を「ダッシュボード入力データ」に残す（同じ日・同じグループは上書き）。
+ * あわせて、先週の同じ曜日の行を読んで wp.prev に入れる。
+ */
+function weeklySnapshot_(wp) {
+  if (!wp || !wp.groups || !wp.groups.length) return;
+  let ss, sh;
+  try {
+    ss = udGetSS_();
+    sh = udSheet_(ss, WEEKLY_SNAP_SHEET, WEEKLY_SNAP_COLS);
+  } catch (e) {
+    Logger.log('⚠️ 週次進捗の記録を開けません: ' + e);
+    return;
+  }
+  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm');
+  let values = [];
+  try {
+    values = sh.getDataRange().getValues();
+  } catch (e) {
+    Logger.log('⚠️ 週次進捗の記録を読めません: ' + e);
+    return;
+  }
+  const head = values[0] || WEEKLY_SNAP_COLS;
+  const iDate = head.indexOf('日付');
+  const iGrp  = head.indexOf('グループ');
+  const keyOf = function (dateCell, grp) {
+    let dv = dateCell;
+    if (Object.prototype.toString.call(dv) === '[object Date]') {
+      dv = Utilities.formatDate(dv, 'Asia/Tokyo', 'yyyy-MM-dd');
+    }
+    return String(dv == null ? '' : dv).trim() + '|' + String(grp == null ? '' : grp).trim();
+  };
+  const rowNo = {};
+  for (let i = 1; i < values.length; i++) {
+    rowNo[keyOf(values[i][iDate], values[i][iGrp])] = i + 1;
+  }
+
+  // 先週の同じ曜日
+  const prevDate = (function () {
+    const p = String(wp.asof || '').split('-');
+    if (p.length < 3) return '';
+    const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    dt.setDate(dt.getDate() - 7);
+    return Utilities.formatDate(dt, 'Asia/Tokyo', 'yyyy-MM-dd');
+  })();
+  const prev = {};
+  if (prevDate) {
+    wp.groups.forEach(function (g) {
+      const at = rowNo[prevDate + '|' + g.label];
+      if (!at) return;
+      const r = values[at - 1];
+      const get = function (name) {
+        const i = head.indexOf(name);
+        const v = (i >= 0 && i < r.length) ? r[i] : null;
+        const num = parseFloat(v);
+        return isFinite(num) ? num : null;
+      };
+      prev[g.key] = {
+        date: prevDate,
+        new: get('新規/店'), contract: get('新規契約数/店'), rate: get('新規契約率'),
+        price: get('新規契約単価'), sales: get('売上/店')
+      };
+    });
+  }
+  wp.prev = Object.keys(prev).length ? prev : null;
+
+  // 今日の行を書く（同じ日・同じグループは上書き）
+  const add = [], upd = [];
+  wp.groups.forEach(function (g) {
+    const row = weeklySnapRow_(wp, g, now);
+    const at = rowNo[wp.asof + '|' + g.label];
+    if (at) upd.push([at, row]);
+    else add.push(row);
+  });
+  try {
+    upd.forEach(function (x) {
+      sh.getRange(x[0], 1, 1, WEEKLY_SNAP_COLS.length).setValues([x[1]]);
+    });
+    if (add.length) {
+      sh.getRange(sh.getLastRow() + 1, 1, add.length, WEEKLY_SNAP_COLS.length).setValues(add);
+    }
+    Logger.log('📈 週次進捗の記録: ' + wp.asof + ' 入れ替え' + upd.length + '行 / 追記' + add.length + '行'
+               + (wp.prev ? '（先週 ' + prevDate + ' と比べます）' : '（先週の記録はまだありません）'));
+  } catch (e) {
+    Logger.log('⚠️ 週次進捗の記録を書けません: ' + e);
+  }
+}
+
+/** 手で中身を見るもの（GASエディタから実行する） */
+function weeklyProgressStatus() {
+  const built = buildData(null, false);
+  const wp = built.weekly_progress;
+  if (!wp) { Logger.log('作れませんでした'); return; }
+  Logger.log('%s 時点（%d日 / %d日）', wp.asof, wp.day, wp.days_in_month);
+  Logger.log('理想: 新規%s人 / 契約%s件 / 率%s%% / 単価%s円 / 売上%s円',
+             wp.ideal.new, wp.ideal.contract, wp.ideal.rate, wp.ideal.price, wp.ideal.sales);
+  wp.groups.forEach(function (g) {
+    Logger.log('── %s（%d店）', g.label, g.stores);
+    Logger.log('   新規%s / 契約%s / 率%s%% / 単価%s円 / 売上%s円',
+               g.kpi.new, g.kpi.contract, g.kpi.rate, g.kpi.price, g.kpi.sales);
+    Logger.log('   いちばんの原因: %s', g.top_cause);
+    g.causes.forEach(function (c) { Logger.log('     %s … %d店', c.key, c.n); });
+  });
+}
+
 const BLOCK      = 12;
 const N_BLOCKS   = 40;
 const DATA_START = 4; // 0始まりで行4（Excel行5）
@@ -880,8 +1368,11 @@ function buildData(since, targetsOnly) {
         const store = pickByName_(bmNameMap, bmStore) || bmStore;
         if (!actual_data[month][store]) {
           actual_data[month][store] = bm_data[month][bmStore];
+          // BM会計の店という目印（週次の進捗で「契約が数えられていない可能性」を添えるのに使う）
+          actual_data[month][store].has_bm = true;
         } else {
           const sb = actual_data[month][store];
+          sb.has_bm = true;
           const bm = bm_data[month][bmStore];
           const total_sales = (sb.total_sales||0) + (bm.total_sales||0);
           const royPat = pickByName_(royalty_pattern, store) || '';
@@ -1129,6 +1620,19 @@ function buildData(since, targetsOnly) {
     ? { data: normalized_actual, months: [] }
     : mergeLegacyActual_(normalized_actual);
 
+  // ▼ 今週の進捗（依頼64）。毎日の更新のたびに記録も1行残す。
+  //   焼き込み（MONTHS_OVERRIDE）のときは古い月なので作らない・書かない。
+  let weeklyProgress = null;
+  if (!targetsOnly && !MONTHS_OVERRIDE) {
+    try {
+      weeklyProgress = buildWeeklyProgress_(normalized_actual, st_short, sp_short, store_closed_month);
+      if (weeklyProgress) weeklySnapshot_(weeklyProgress);
+    } catch (e) {
+      Logger.log('⚠️ 今週の進捗を作れません: ' + e);
+      weeklyProgress = null;
+    }
+  }
+
   return {
     updated_at:            new Date().toISOString(),
     persons:               personOrder,   // 店舗一覧D列の担当者（旧SS_KAMELのタブ名は参照しない）
@@ -1168,6 +1672,8 @@ function buildData(since, targetsOnly) {
     // 今月まだ仕入れていない加盟店／仕入れが少ない加盟店
     shozai_alerts:         targetsOnly ? { month: '', no_purchase: [], low: [], median_per_treatment: 0 }
                                        : buildShozaiAlerts_(shozai.purchase, normalized_actual, st_short, store_closed_month),
+    // ▼ 今週の進捗（依頼64）。理想との比較・店数の分布・原因と対策
+    weekly_progress:       weeklyProgress,
     // ▼ 回数券の価格表（依頼57）。達成プランの提案に使う。TRUEの行だけ入っている
     kaisuken_prices:       targetsOnly ? { by_brand: {}, brands: [], read_at: '', rows_total: 0,
                                            rows_used: 0, fallback: false, error: '' }
