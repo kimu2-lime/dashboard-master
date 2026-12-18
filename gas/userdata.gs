@@ -58,6 +58,12 @@ const UD_TABS = {
     sheet: 'アクション状態',
     keys:  ['店舗', 'アクション'],
     cols:  ['店舗', 'アクション', '状態', '更新者', '更新日時']
+  },
+  // ヒアリングシートを入れた店（③今週の進捗の導入リストで切り替える。2026-12-18 依頼66）
+  hearing: {
+    sheet: 'ヒアリングシート導入',
+    keys:  ['店舗'],
+    cols:  ['店舗', '導入日', '更新者', '更新日時']
   }
 };
 const UD_LOG_SHEET = '書き込みログ';
@@ -225,6 +231,10 @@ function udRowOf_(kind, rec, stores, email, now) {
   if (kind === 'action') {
     return [store, udText_(rec.action, 'アクション', 200),
             udPick_(rec.status, UD_ACTION, '状態'), email, now];
+  }
+  if (kind === 'hearing') {
+    // 導入日が空＝未導入（行は残す。いつ外したかが分かるように）
+    return [store, rec.date ? udDate_(rec.date, '導入日') : '', email, now];
   }
   udFail_('知らない種類です: ' + kind);
 }
