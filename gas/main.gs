@@ -586,9 +586,10 @@ const WEEKLY_SKIP_STORES = [
 
 /** 分布の区切り */
 const WEEKLY_CUTS = {
-  price:   [130000, 70000, 40000],   // 単価：13万以上／7〜13万／4〜7万／4万未満
-  rate:    [35, 25, 20],             // 率：35%以上／25〜35%／20〜25%／20%未満
-  new_low: 0.6                       // 新規：理想以上／理想の60%以上／60%未満
+  // 2026-12-18：TARGET（単価6.5万円・率26%）に合わせた区切りに直した
+  price:   [90000, 65000, 40000],    // 単価：9万以上／6.5〜9万／4〜6.5万／4万未満
+  rate:    [26, 20, 10],             // 率：26%以上／20〜26%／10〜20%／10%未満
+  new_low: 0.6                       // 新規：目標以上／目標の60%以上／60%未満
 };
 
 /** 原因の判定 */
@@ -651,6 +652,12 @@ function weeklyBrandOf_(name) {
     if (norm.indexOf(brands[i].toLowerCase()) === 0) return brands[i];
   }
   return '';
+}
+
+/** 円 → 万円の表示（6.5 のように小数も出す） */
+function weeklyMan_(v) {
+  const m = (v || 0) / 10000;
+  return (Math.abs(m - Math.round(m)) < 0.005) ? String(Math.round(m)) : String(Math.round(m * 10) / 10);
 }
 
 function weeklyRound_(v, d) {
@@ -814,10 +821,10 @@ function buildWeeklyProgress_(actual, store_type, store_person, store_closed_mon
     const pc = WEEKLY_CUTS.price;
     const withC = list.filter(function (x) { return x.c > 0 && x.u != null; });
     const dp = [
-      { label: Math.round(pc[0] / 10000) + '万円以上', lo: pc[0], hi: null },
-      { label: Math.round(pc[1] / 10000) + '〜' + Math.round(pc[0] / 10000) + '万円', lo: pc[1], hi: pc[0] },
-      { label: Math.round(pc[2] / 10000) + '〜' + Math.round(pc[1] / 10000) + '万円', lo: pc[2], hi: pc[1] },
-      { label: Math.round(pc[2] / 10000) + '万円未満', lo: null, hi: pc[2] }
+      { label: weeklyMan_(pc[0]) + '万円以上', lo: pc[0], hi: null },
+      { label: weeklyMan_(pc[1]) + '〜' + weeklyMan_(pc[0]) + '万円', lo: pc[1], hi: pc[0] },
+      { label: weeklyMan_(pc[2]) + '〜' + weeklyMan_(pc[1]) + '万円', lo: pc[2], hi: pc[1] },
+      { label: weeklyMan_(pc[2]) + '万円未満', lo: null, hi: pc[2] }
     ].map(function (b) {
       const hit = withC.filter(function (x) {
         return (b.lo == null || x.u >= b.lo) && (b.hi == null || x.u < b.hi);

@@ -7304,9 +7304,6 @@ async function fetchCompetitors(storeId, storeName, btn) {
   setTimeout(() => { btn.textContent = '競合取得（準備中）'; btn.disabled = false; }, 1000);
 }
 
-// AI診断セクション（APIキーなし版：スタブ）
-// （将来用）Claude API連携スタブ
-async // 現在の分析フィルター
 // storeId生成（store名からシンプルなキーを生成）
 function toStoreId(name) {
   return name.replace(/[^a-zA-Z0-9ぁ-んァ-ン一-龥]/g,'').slice(0,20);
@@ -7925,6 +7922,12 @@ function wkDayLabel(last) {
  *   理想を超えているかどうかが見てすぐ分かる。 */
 const WK_BAR_FULL = 1.33;
 function wkKpiRow(label, actual, ideal, ratio, fmt, diff, diffFmt) {
+  // data.json がまだ古くてその項目が入っていないときは、NaN を出さずに「—」にする
+  if (actual == null || ideal == null || !isFinite(actual) || !isFinite(ideal)) {
+    return '<div class="wk-kpi wk-kpi-flat"><div class="wk-kpi-l">' + escHtml(label) + '</div>'
+         + '<div class="wk-kpi-note">データの更新待ちです</div>'
+         + '<div class="wk-kpi-v"><b>—</b></div><div class="wk-kpi-p">—</div></div>';
+  }
   const tone = wkTone(ratio);
   const pct  = Math.round(ratio * 100);
   const w    = Math.max(2, Math.min(100, ratio / WK_BAR_FULL * 100));
@@ -8082,7 +8085,9 @@ function wkGroupCard(wp, g) {
      + wkKpiRow('再アポ契約数', g.kpi.reappo_contract, wp.ideal.reappo_contract,
                 g.ratio.reappo_contract, cnt, d('reappo_contract'), cnt)
      + wkKpiRow('売上', g.kpi.sales, wp.ideal.sales, g.ratio.sales, wkMan, d('sales'), wkMan)
-     + wkFlatRow('継続率', wkPct(g.kpi.keizoku_rate), '目標 ' + wp.ideal.keizoku_rate + '%',
+     + wkFlatRow('継続率',
+                 (g.kpi.keizoku_rate == null || !isFinite(g.kpi.keizoku_rate)) ? '—' : wkPct(g.kpi.keizoku_rate),
+                 (wp.ideal.keizoku_rate == null) ? '—' : '目標 ' + wp.ideal.keizoku_rate + '%',
                  '売上目標には入れていません（並べて見るだけ）')
      + '</div>';
 
@@ -9980,7 +9985,7 @@ function escHtml(s) {
    - 読み込み失敗時は静かに非表示にして既存ビューを壊さない
 ============================================================ */
 
-async function escAi(s) {
+function escAi(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
