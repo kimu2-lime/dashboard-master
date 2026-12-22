@@ -670,7 +670,30 @@ function weeklyRound_(v, d) {
  *   actual … 月→店→数字（normalized_actual）
  * 戻り値は data.json の weekly_progress に入れるもの。作れなければ null。
  */
-function buildWeeklyProgress_(actual, store_type, store_person, store_closed_month) {
+/**
+ * 新規が来ていない店を「見られていない」「予約されない」に分ける（依頼67の1章）。
+ *   HPBレポートの PV と CVR を、同じプラン・同じエリアの平均と比べる。
+ *   平均の○割を下回っていたらその原因とみなす。新規担当チームの参考用。
+ */
+const WEEKLY_HPB_LOW = 0.8;
+function weeklyHpbReason_(bb, month, store) {
+  const per = bb && bb[month] && bb[month][store];
+  if (!per) return '';
+  let pv = 0, pvA = 0, cvr = 0, cvrA = 0, n = 0;
+  Object.keys(per).forEach(function (brand) {
+    const b = per[brand];
+    if (b.pv != null) pv += b.pv;
+    if (b.pv_avg != null) pvA += b.pv_avg;
+    if (b.cvr != null) { cvr = Math.max(cvr, b.cvr); n++; }
+    if (b.cvr_avg != null) cvrA = Math.max(cvrA, b.cvr_avg);
+  });
+  if (pvA > 0 && pv < pvA * WEEKLY_HPB_LOW) return 'pv';      // 見られていない
+  if (n && cvrA > 0 && cvr < cvrA * WEEKLY_HPB_LOW) return 'cvr';  // 見られてはいるが予約されない
+  if (pvA > 0 || cvrA > 0) return 'ok';                        // HPBは平均なみ
+  return '';                                                   // HPBの数字が無い
+}
+
+function buildWeeklyProgress_(actual, store_type, store_person, store_closed_month, brand_breakdown) {
   const months = Object.keys(actual || {}).sort();
   if (!months.length) return null;
   const month = months[months.length - 1];
@@ -743,6 +766,8 @@ function buildWeeklyProgress_(actual, store_type, store_person, store_closed_mon
       sales: r.total_sales || 0,
       last: r.last_date || '',
       bm: !!r.has_bm,
+      // HPBから見た「新規が来ていない」の内訳（pv=見られていない / cvr=予約されない / ok=平均なみ）
+      hpb: weeklyHpbReason_(brand_breakdown, month, s),
       f: []        // 判定（B/C/D/A）。下で入れる
     });
   });
@@ -860,6 +885,15 @@ function buildWeeklyProgress_(actual, store_type, store_person, store_closed_mon
       return { label: b.label, n: hit.length, stores: hit.map(function (x) { return x.s; }) };
     });
 
+    // 新規が来ていない店の内訳（HPBのPV・CVRで分ける。依頼67）
+    const aList = list.filter(function (x) { return x.f.indexOf('A') >= 0; });
+    const hpbSplit = {
+      pv:  aList.filter(function (x) { return x.hpb === 'pv'; }).map(function (x) { return x.s; }),
+      cvr: aList.filter(function (x) { return x.hpb === 'cvr'; }).map(function (x) { return x.s; }),
+      ok:  aList.filter(function (x) { return x.hpb === 'ok'; }).map(function (x) { return x.s; }),
+      none: aList.filter(function (x) { return !x.hpb; }).map(function (x) { return x.s; })
+    };
+
     // 原因ごとの店数
     const causes = WEEKLY_ACTIONS.map(function (a) {
       const hit = list.filter(function (x) { return x.f.indexOf(a.key) >= 0; });
@@ -894,6 +928,7 @@ function buildWeeklyProgress_(actual, store_type, store_person, store_closed_mon
 
     return {
       key: g.key, label: g.label, stores: n,
+      hpb_split: hpbSplit,
       hearing: hearing,
       skipped: skipped.filter(function (x) { return x.g === g.key; })
                       .map(function (x) { return { store: x.store, why: x.why }; }),
@@ -1105,6 +1140,433 @@ function weeklyProgressStatus() {
     Logger.log('   いちばんの原因: %s', g.top_cause);
     g.causes.forEach(function (c) { Logger.log('     %s … %d店', c.key, c.n); });
   });
+}
+
+// ============================================================
+//  クーポンと契約（2026-12-22 依頼67の2章）
+//  ------------------------------------------------------------
+//  予約時のクーポンが契約につながっているかを、全体でも店ごとでも見られるようにする。
+//
+//  数え方（2つの元データを、クーポンの「名前」でつなぐ）
+//    ① 売上明細（会計）… 新規のお客様の会計ごとに、
+//         クーポン行（カテゴリ＝メニュー付クーポン）の名前と金額、
+//         その会計に契約の印があるか、契約行の金額
+//       → クーポンごとの 新規数・契約数・契約率・契約単価
+//    ② 予約情報（予約CSV）… 予約時のクーポン名とステータス
+//       → クーポンごとの 予約数・来店数・来店率
+//
+//  ★お客様名は使わない（名前で突き合わせない）。クーポンの名前だけでつなぐので、
+//    data.json に個人情報は入らない。
+//
+//  クーポン名は表記ゆれが多いので、価格帯と「中身の種類」でもまとめられるようにする。
+//  種類を決める言葉は COUPON_KINDS の1か所だけ。
+// ============================================================
+
+/** 何か月ぶん持つか（今月・先月・先々月） */
+const COUPON_MONTHS_BACK = 3;
+
+/** getActualData が集めたクーポンの入れ物（buildData が読む） */
+let LAST_COUPON_AGG = null;
+
+/** 価格帯の区切り（円）。上から順に当てはめる */
+const COUPON_PRICE_BANDS = [
+  { key: 'p8',  label: '8,000円以上',      min: 8000, max: null },
+  { key: 'p58', label: '5,000〜8,000円',   min: 5000, max: 8000 },
+  { key: 'p35', label: '3,000〜5,000円',   min: 3000, max: 5000 },
+  { key: 'p0',  label: '3,000円未満',      min: null, max: 3000 }
+];
+
+/** 中身の種類（クーポン名に入っている言葉で決める。上から順に当てはめる） */
+const COUPON_KINDS = [
+  { key: 'herb',   label: 'ハーブピーリング', words: ['ハーブピーリング', 'ハーブ'] },
+  { key: 'pore',   label: '毛穴',             words: ['毛穴', 'いちご鼻', '黒ずみ', '角栓'] },
+  { key: 'acne',   label: 'ニキビ',           words: ['ニキビ', 'にきび'] },
+  { key: 'lift',   label: 'リフト・小顔',     words: ['リフト', '小顔', 'たるみ', 'ハイフ', 'HIFU'] },
+  { key: 'derma',  label: 'ダーマ・針',       words: ['ダーマ', 'ポテンツァ', '針'] },
+  { key: 'ldm',    label: 'LDM・水光',       words: ['LDM', '水光', '陶器肌', '白玉'] },
+  { key: 'body',   label: '痩身・ボディ',     words: ['痩身', 'ボディ', 'キャビ', '脂肪'] },
+  { key: 'hair',   label: '脱毛',             words: ['脱毛'] },
+  { key: 'counse', label: 'カウンセリング',   words: ['カウンセリング', '肌質診断', '診断'] },
+  { key: 'other',  label: 'その他',           words: [] }
+];
+
+/** クーポン名から種類を決める */
+function couponKindOf_(name) {
+  const n = String(name || '');
+  for (let i = 0; i < COUPON_KINDS.length; i++) {
+    const k = COUPON_KINDS[i];
+    for (let j = 0; j < k.words.length; j++) {
+      if (n.indexOf(k.words[j]) >= 0) return k.key;
+    }
+  }
+  return 'other';
+}
+
+/** 金額から価格帯を決める */
+function couponBandOf_(price) {
+  const p = Number(price) || 0;
+  for (let i = 0; i < COUPON_PRICE_BANDS.length; i++) {
+    const b = COUPON_PRICE_BANDS[i];
+    if ((b.min == null || p >= b.min) && (b.max == null || p < b.max)) return b.key;
+  }
+  return 'p0';
+}
+
+/** クーポン名の掃除（前後の空白・全角空白をそろえる。名前そのものは変えない） */
+function couponNormName_(s) {
+  return String(s == null ? '' : s).replace(/[　\s]+/g, ' ').trim();
+}
+
+/**
+ * 予約情報から、クーポンごとの 予約数・来店数 を数える。
+ *   戻り値: { 'YYYYMM': { 'クーポン名': { b: 予約数, v: 来店数 } } }
+ *   予約スプシが無い・読めないときは {}（画面は会計ぶんだけ出す）
+ */
+function couponBookingCounts_(months) {
+  const out = {};
+  let ss, alias;
+  try {
+    ss = getReserveSS_();
+    alias = loadReserveAlias_(ss);
+  } catch (e) {
+    Logger.log('⚠️ 予約スプシを開けません（クーポンの予約数は出しません）: ' + e);
+    return out;
+  }
+  let tabs = [];
+  try { tabs = listReserveMonthSheets_(ss); } catch (e) { return out; }
+  // 新しいタブから順に、必要な月ぶんだけ読む（重いので最大3タブ）
+  const use = tabs.slice(-COUPON_MONTHS_BACK);
+  use.forEach(function (tab) {
+    let res;
+    try { res = readReservationRows_(ss, tab, alias); } catch (e) { return; }
+    (res.rows || []).forEach(function (r) {
+      const ym = String(r.visitDate || '').slice(0, 6);
+      if (!ym || months.indexOf(ym) < 0) return;
+      const name = couponNormName_(r.rsvCoupon);
+      if (!name) return;
+      if (!out[ym]) out[ym] = {};
+      if (!out[ym][name]) out[ym][name] = { b: 0, v: 0 };
+      out[ym][name].b++;
+      if (resvIsVisited_(r.status)) out[ym][name].v++;
+    });
+  });
+  return out;
+}
+
+/**
+ * クーポンと契約のまとめを作る。
+ *   couponAgg … getActualData が集めた { 月: { 店: { クーポン名: {n,c,amt,cp} } } }
+ *   戻り値は data.json の coupon_contract に入れるもの。
+ */
+function buildCouponContract_(couponAgg, store_type, store_person) {
+  if (!couponAgg || !Object.keys(couponAgg).length) return null;
+  const months = Object.keys(couponAgg).sort().slice(-COUPON_MONTHS_BACK);
+  if (!months.length) return null;
+
+  // 予約数・来店数（クーポン名でつなぐ）
+  const booked = couponBookingCounts_(months);
+
+  // クーポン名の辞書（番号で参照して data.json を小さくする）
+  const nameIdx = {}, names = [], kinds = [];
+  const idOf = function (name) {
+    if (nameIdx[name] == null) {
+      nameIdx[name] = names.length;
+      names.push(name);
+      kinds.push(couponKindOf_(name));
+    }
+    return nameIdx[name];
+  };
+
+  const groupOf = {};
+  WEEKLY_GROUPS.forEach(function (g) {
+    g.brands.forEach(function (b) { groupOf[b] = g.key; });
+  });
+
+  const by_month = {};
+  months.forEach(function (ym) {
+    const perStore = {};     // 店 → [[id, n, c, amt, cp], ...]
+    const perCoupon = {};    // id → { n, c, amt, cp, g: {グループ: {n,c,amt}} }
+    const src = couponAgg[ym] || {};
+    Object.keys(src).forEach(function (store) {
+      const g = groupOf[weeklyBrandOf_(store)] || '';
+      const rows = [];
+      Object.keys(src[store]).forEach(function (name) {
+        const a = src[store][name];
+        if (!a || !a.n) return;
+        const id = idOf(name);
+        rows.push([id, a.n, a.c, Math.round(a.amt), Math.round(a.cp)]);
+        if (!perCoupon[id]) perCoupon[id] = { n: 0, c: 0, amt: 0, cp: 0, g: {} };
+        const t = perCoupon[id];
+        t.n += a.n; t.c += a.c; t.amt += a.amt; t.cp += a.cp;
+        if (g) {
+          if (!t.g[g]) t.g[g] = { n: 0, c: 0, amt: 0 };
+          t.g[g].n += a.n; t.g[g].c += a.c; t.g[g].amt += a.amt;
+        }
+      });
+      if (rows.length) {
+        rows.sort(function (x, y) { return y[1] - x[1]; });   // 新規の多い順
+        perStore[store] = rows;
+      }
+    });
+    Object.keys(perCoupon).forEach(function (id) {
+      perCoupon[id].amt = Math.round(perCoupon[id].amt);
+      perCoupon[id].cp  = Math.round(perCoupon[id].cp);
+    });
+    // 予約数・来店数を名前でつなぐ
+    const bk = {};
+    Object.keys(booked[ym] || {}).forEach(function (name) {
+      const id = nameIdx[name];
+      if (id == null) return;     // 会計に出てこなかったクーポンは出さない
+      bk[id] = booked[ym][name];
+    });
+    by_month[ym] = { stores: perStore, coupons: perCoupon, booked: bk };
+  });
+
+  return {
+    months: months,
+    names: names,
+    kinds: kinds,
+    by_month: by_month,
+    config: {
+      bands: COUPON_PRICE_BANDS,
+      kind_labels: COUPON_KINDS.map(function (k) { return { key: k.key, label: k.label }; }),
+      has_booking: Object.keys(booked).length > 0
+    }
+  };
+}
+
+/** 手で中身を見るもの（GASエディタから実行する） */
+function couponContractStatus() {
+  const built = buildData(null, false);
+  const cc = built.coupon_contract;
+  if (!cc) { Logger.log('作れませんでした'); return; }
+  Logger.log('月: %s / クーポンの種類の数: %s', cc.months.join('・'), cc.names.length);
+  const ym = cc.months[cc.months.length - 1];
+  const m = cc.by_month[ym];
+  const rows = Object.keys(m.coupons).map(function (id) {
+    const t = m.coupons[id];
+    return { name: cc.names[id], n: t.n, c: t.c,
+             rate: t.n > 0 ? Math.round(t.c / t.n * 1000) / 10 : 0,
+             unit: t.c > 0 ? Math.round(t.amt / t.c) : 0,
+             b: (m.booked[id] || {}).b || 0 };
+  }).filter(function (x) { return x.n >= 5; })
+    .sort(function (a, b) { return b.rate - a.rate; });
+  Logger.log('── %s：新規5人以上のクーポン %d件（契約率の高い順）', ym, rows.length);
+  rows.slice(0, 20).forEach(function (x) {
+    Logger.log('  %s%%  新規%d 契約%d 単価%s円 予約%d  %s',
+               x.rate, x.n, x.c, x.unit.toLocaleString(), x.b, x.name.slice(0, 40));
+  });
+}
+
+// ============================================================
+//  新規顧客ヒアリングシート（2026-12-22 依頼67の3章）
+//  ------------------------------------------------------------
+//  加盟店はGoogleフォームで回収する。回答はフォームにつながった
+//  スプレッドシートに入るので、それを毎日の更新で読む。
+//
+//  ★スプシのIDは、スクリプトプロパティ SS_HEARING に入れる（コードに書かない）。
+//    まだ入っていないときは、何もせず null を返す（画面は「まだ回答がありません」）。
+//
+//  ★お客様の氏名は data.json に入れない（個人情報）。
+//    名前は売上明細との突き合わせにだけ使い、出すのは数だけ。
+//
+//  フォームの項目（2026-12-18 時点）
+//    タイムスタンプ／店舗名／氏名／年齢／性別／職業／エステ経験の有無／
+//    美容クリニック経験の有無／お悩み／お悩み（具体的に）／契約・未契約／
+//    断り理由・契約理由／その他質問
+// ============================================================
+
+const HEARING_PROP   = 'SS_HEARING';     // 回答スプシのID（スクリプトプロパティ）
+const HEARING_MONTHS = 3;                // 何か月ぶん持つか
+
+/** 列の見つけ方（見出しに含まれる言葉。並びが変わっても動くように） */
+const HEARING_COLS = [
+  { key: 'at',       words: ['タイムスタンプ', 'timestamp'] },
+  { key: 'store',    words: ['店舗'] },
+  { key: 'name',     words: ['氏名', 'お名前'] },
+  { key: 'age',      words: ['年齢'] },
+  { key: 'gender',   words: ['性別'] },
+  { key: 'job',      words: ['職業'] },
+  { key: 'este',     words: ['エステ経験'] },
+  { key: 'clinic',   words: ['クリニック経験'] },
+  { key: 'worry',    words: ['お悩み'] },        // 「お悩み（具体的に）」より先に素の「お悩み」が来る想定
+  { key: 'worry_d',  words: ['具体的', '深堀'] },
+  { key: 'result',   words: ['契約・未契約', '契約状況'] },
+  { key: 'reason',   words: ['断り理由', '契約理由', '理由'] },
+  { key: 'other',    words: ['その他'] }
+];
+
+/** 年齢（記述）→ 年代 */
+function hearingAgeBand_(v) {
+  const m = String(v == null ? '' : v).match(/\d{1,3}/);
+  if (!m) return '不明';
+  const n = parseInt(m[0], 10);
+  if (!isFinite(n) || n <= 0 || n > 120) return '不明';
+  if (n < 20) return '10代';
+  if (n >= 70) return '70代以上';
+  return (Math.floor(n / 10) * 10) + '代';
+}
+
+/** 「契約」かどうか */
+function hearingIsContract_(v) {
+  const t = String(v == null ? '' : v).trim();
+  return t.indexOf('未契約') < 0 && t.indexOf('契約') >= 0;
+}
+
+/**
+ * 回答を読む。スプシのIDが無い／読めないときは null。
+ *   戻り値: { rows:[{ym,store,band,gender,job,este,clinic,worry,result,reason}], unmapped:[], at:'' }
+ *   ★氏名は返さない（画面に出さないため）
+ */
+function readHearing_(storeAliasSet) {
+  const id = PropertiesService.getScriptProperties().getProperty(HEARING_PROP);
+  if (!id) return null;
+  let sh;
+  try {
+    const ss = SpreadsheetApp.openById(id);
+    sh = ss.getSheets()[0];
+  } catch (e) {
+    Logger.log('⚠️ ヒアリングの回答スプシを開けません: ' + e);
+    return null;
+  }
+  let v;
+  try { v = sh.getDataRange().getValues(); } catch (e) { return null; }
+  if (!v || v.length < 2) return { rows: [], unmapped: [], at: '' };
+
+  const head = v[0].map(function (x) { return String(x == null ? '' : x); });
+  const col = {};
+  HEARING_COLS.forEach(function (c) {
+    for (let i = 0; i < head.length; i++) {
+      if (col[c.key] != null) break;
+      for (let j = 0; j < c.words.length; j++) {
+        if (head[i].indexOf(c.words[j]) >= 0) {
+          // 同じ言葉を含む列が複数あるときは、まだ使われていない列を使う
+          const used = Object.keys(col).some(function (k) { return col[k] === i; });
+          if (!used) { col[c.key] = i; break; }
+        }
+      }
+    }
+  });
+
+  const g = function (row, key) {
+    const i = col[key];
+    return (i == null || i >= row.length) ? '' : String(row[i] == null ? '' : row[i]).trim();
+  };
+  const rows = [];
+  const unmapped = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    if (!r || !r.join('')) continue;
+    // 店舗名は自由入力なので、店舗一覧の略称に寄せる
+    const raw = g(r, 'store');
+    const short = pickByName_(storeAliasSet || {}, raw) || (storeAliasSet && storeAliasSet[raw]) || '';
+    if (!short) { if (raw) unmapped[raw] = (unmapped[raw] || 0) + 1; }
+    // 日付
+    let ym = '';
+    const at = col.at != null ? r[col.at] : null;
+    if (Object.prototype.toString.call(at) === '[object Date]') {
+      ym = Utilities.formatDate(at, 'Asia/Tokyo', 'yyyyMM');
+    } else {
+      const t = String(at == null ? '' : at).replace(/[^\d]/g, '');
+      if (t.length >= 6) ym = t.slice(0, 6);
+    }
+    rows.push({
+      ym: ym, store: short || '',
+      band:   hearingAgeBand_(g(r, 'age')),
+      gender: g(r, 'gender') || '不明',
+      job:    g(r, 'job') || '不明',
+      este:   g(r, 'este') || '不明',
+      clinic: g(r, 'clinic') || '不明',
+      worry:  g(r, 'worry') || '不明',
+      result: hearingIsContract_(g(r, 'result')) ? 1 : 0,
+      reason: g(r, 'reason').slice(0, 200),
+      date:   ym ? (ym.slice(0, 4) + '-' + ym.slice(4, 6)) : ''
+    });
+  }
+  return {
+    rows: rows,
+    unmapped: Object.keys(unmapped).map(function (k) { return { name: k, n: unmapped[k] }; }),
+    at: Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm')
+  };
+}
+
+/**
+ * 画面に出す形にまとめる。氏名は入れない。
+ *   { months, total, contract, by:{band:{...},gender:{...},...}, stores:{...}, reasons:[...], unmapped:[] }
+ */
+function buildHearing_(storeAliasSet) {
+  const got = readHearing_(storeAliasSet);
+  if (!got) return null;
+  const months = {};
+  got.rows.forEach(function (r) { if (r.ym) months[r.ym] = 1; });
+  const keep = Object.keys(months).sort().slice(-HEARING_MONTHS);
+  const rows = got.rows.filter(function (r) { return !r.ym || keep.indexOf(r.ym) >= 0; });
+
+  const bucket = function (key) {
+    const o = {};
+    rows.forEach(function (r) {
+      const k = r[key] || '不明';
+      if (!o[k]) o[k] = { n: 0, c: 0 };
+      o[k].n++; o[k].c += r.result;
+    });
+    return o;
+  };
+  const stores = {};
+  rows.forEach(function (r) {
+    const k = r.store || '（店名が合いません）';
+    if (!stores[k]) stores[k] = { n: 0, c: 0 };
+    stores[k].n++; stores[k].c += r.result;
+  });
+  // 断り理由（未契約のものだけ。氏名は入れない）
+  const reasons = rows.filter(function (r) { return !r.result && r.reason; })
+    .map(function (r) {
+      return { store: r.store, date: r.date, band: r.band, worry: r.worry, reason: r.reason };
+    });
+  // よく出る言葉
+  const words = ['高い', '値段', '予算', '考えたい', '持ち帰', '時間', '通えない', '相談', '検討', '距離', '今日は'];
+  const wordN = words.map(function (w) {
+    return { word: w, n: reasons.filter(function (x) { return x.reason.indexOf(w) >= 0; }).length };
+  }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+
+  let c = 0;
+  rows.forEach(function (r) { c += r.result; });
+  return {
+    months: keep, at: got.at,
+    total: rows.length, contract: c,
+    by: { band: bucket('band'), gender: bucket('gender'), job: bucket('job'),
+          este: bucket('este'), clinic: bucket('clinic'), worry: bucket('worry') },
+    stores: stores,
+    reasons: reasons.slice(0, 300),
+    reason_words: wordN,
+    unmapped: got.unmapped
+  };
+}
+
+/** 手で中身を見るもの（GASエディタから実行する） */
+function hearingStatus() {
+  const ssMaster = getSS('SS_MASTER');
+  const listSheet = ssMaster ? ssMaster.getSheetByName('店舗一覧') : null;
+  const alias = {};
+  if (listSheet) {
+    const v = listSheet.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) {
+      const sh = v[i][1] ? v[i][1].toString().trim() : '';
+      if (sh) { alias[sh] = sh; alias[normStoreName_(sh)] = sh; }
+    }
+  }
+  const h = buildHearing_(alias);
+  if (!h) {
+    Logger.log('スクリプトプロパティ %s が未設定です（回答スプシのIDを入れてください）', HEARING_PROP);
+    return;
+  }
+  Logger.log('回答 %d件 / 契約 %d件（%s）', h.total, h.contract, h.months.join('・'));
+  Object.keys(h.by.band).sort().forEach(function (k) {
+    Logger.log('  %s: %d件 契約%d件', k, h.by.band[k].n, h.by.band[k].c);
+  });
+  if (h.unmapped.length) {
+    Logger.log('店名が合わない回答: %s',
+      h.unmapped.map(function (x) { return x.name + '(' + x.n + ')'; }).join('、'));
+  }
 }
 
 const BLOCK      = 12;
@@ -1721,12 +2183,52 @@ function buildData(since, targetsOnly) {
     ? { data: normalized_actual, months: [] }
     : mergeLegacyActual_(normalized_actual);
 
+  // ▼ ヒアリングシートの回答（依頼67の3章）。スプシのIDが未設定なら null
+  let hearingData = null;
+  if (!targetsOnly && !MONTHS_OVERRIDE) {
+    try {
+      const aliasForHearing = {};
+      Object.keys(st_short || {}).forEach(function (sh) {
+        aliasForHearing[sh] = sh;
+      });
+      addNormAliases_(aliasForHearing);
+      hearingData = buildHearing_(aliasForHearing);
+    } catch (e) {
+      Logger.log('⚠️ ヒアリングシートを読めません: ' + e);
+    }
+  }
+
+  // ▼ ブランド別の内訳（HPBのPV・CVRもここに入っている）。
+  //   今週の進捗の「新規が来ていない」の内訳にも使うので、先に作っておく（依頼67）
+  const brandBreakdown = targetsOnly ? {} : buildBrandBreakdown_(since);
+
+  // ▼ HPBの日別推移（依頼67）。タブが無い・読めないときは空で続ける
+  let hpbDaily = null;
+  if (!targetsOnly && !MONTHS_OVERRIDE) {
+    try {
+      hpbDaily = buildHpbDaily_();
+    } catch (e) {
+      Logger.log('⚠️ HPBの日別推移を読めません: ' + e);
+    }
+  }
+
+  // ▼ クーポンと契約（依頼67）。売上明細を読んだときに集めたものからまとめる
+  let couponContract = null;
+  if (!targetsOnly && !MONTHS_OVERRIDE) {
+    try {
+      couponContract = buildCouponContract_(LAST_COUPON_AGG, st_short, sp_short);
+    } catch (e) {
+      Logger.log('⚠️ クーポンと契約を作れません: ' + e);
+    }
+  }
+
   // ▼ 今週の進捗（依頼64）。毎日の更新のたびに記録も1行残す。
   //   焼き込み（MONTHS_OVERRIDE）のときは古い月なので作らない・書かない。
   let weeklyProgress = null;
   if (!targetsOnly && !MONTHS_OVERRIDE) {
     try {
-      weeklyProgress = buildWeeklyProgress_(normalized_actual, st_short, sp_short, store_closed_month);
+      weeklyProgress = buildWeeklyProgress_(normalized_actual, st_short, sp_short, store_closed_month,
+                                            brandBreakdown);
       if (weeklyProgress) weeklySnapshot_(weeklyProgress);
     } catch (e) {
       Logger.log('⚠️ 今週の進捗を作れません: ' + e);
@@ -1763,7 +2265,9 @@ function buildData(since, targetsOnly) {
     // 会計の入れ方がおかしそうな店舗（契約メニューが使われていない可能性）
     accounting_alerts:     buildAccountingAlerts_(normalized_actual, store_closed_month),
     // ブランド別の内訳。既存の店舗単位の数字は変えず、別の枝として足している
-    brand_breakdown:       buildBrandBreakdown_(since),
+    brand_breakdown:       brandBreakdown,
+    // HPBの日別推移（PV・予約数・予約売上高。自店と同じプラン・同じエリアの平均）
+    hpb_daily:             hpbDaily,
     // ▼ Limeからの仕入れ（依頼35）
     shozai_purchase:       shozai.purchase,
     // 商材スプシの店名が店舗一覧と合わないもの。target_name_issues と同じ場所に出す
@@ -1773,6 +2277,10 @@ function buildData(since, targetsOnly) {
     // 今月まだ仕入れていない加盟店／仕入れが少ない加盟店
     shozai_alerts:         targetsOnly ? { month: '', no_purchase: [], low: [], median_per_treatment: 0 }
                                        : buildShozaiAlerts_(shozai.purchase, normalized_actual, st_short, store_closed_month),
+    // ▼ クーポンと契約（依頼67）。新規のクーポン別の契約率
+    coupon_contract:       couponContract,
+    // ▼ 新規顧客ヒアリングシート（依頼67の3章）。氏名は入れていない
+    hearing:               hearingData,
     // ▼ 全画面で使う目標（依頼66）。画面は必ずこれを見る（直書きしない）
     target:                TARGET,
     target_breakdown:      targetBreakdown_(),
@@ -1884,6 +2392,104 @@ function isBlankHoldRow_(name, tel, menu, route) {
   return !name && !tel && !menu && route === '電話(自社)';
 }
 
+// ============================================================
+//  HPBの日別推移（依頼67）
+//    salon-agent の sheet_writer.py が HPBスプシの「日別推移」タブを
+//    毎週まるごと書き直す。ここはそれを読んで、店（略称）ごとに並べ直すだけ。
+//    グラフに使うので、直近 HPB_DAILY_DAYS 日ぶんだけ data.json に入れる。
+// ============================================================
+const HPB_DAILY_TAB  = '日別推移';
+const HPB_DAILY_DAYS = 62;
+
+/** 店舗一覧の HPB_URL から サロンID → 略称 を作る */
+function hpbSalonToShort_() {
+  const out = {};
+  const ssMaster = getSS('SS_MASTER');
+  const listSheet = ssMaster ? ssMaster.getSheetByName('店舗一覧') : null;
+  if (!listSheet) return out;
+  const v = listSheet.getDataRange().getValues();
+  const hdr = v[0] || [];
+  let ucol = -1;
+  hdr.forEach(function (h, i) {
+    const t = h ? h.toString().toUpperCase() : '';
+    if (t.indexOf('HPB') >= 0 && t.indexOf('URL') >= 0) ucol = i;
+  });
+  if (ucol < 0) ucol = 6;
+  for (let i = 1; i < v.length; i++) {
+    const short = v[i][1] ? v[i][1].toString().trim() : '';
+    if (!short) continue;
+    const url = v[i][ucol] ? v[i][ucol].toString() : '';
+    const m = url.match(/sln(H\d+)/i);
+    if (!m) continue;
+    // 同じサロンIDが2行あることがある（店舗一覧の重複行）。1回だけ数える
+    if (!out[m[1]]) out[m[1]] = short;
+  }
+  return out;
+}
+
+function buildHpbDaily_() {
+  const out = { at: '', days: [], stores: {} };
+  let hs = null;
+  try {
+    const ssHpb = getHpbSSForBrand_();
+    hs = ssHpb ? ssHpb.getSheetByName(HPB_DAILY_TAB) : null;
+  } catch (e) {
+    Logger.log('⚠️ HPBスプシを開けません（日別推移）: ' + e);
+    return out;
+  }
+  if (!hs) {
+    Logger.log('⚠️ HPBスプシに「%s」タブがありません（週次のあと自動で作られます）', HPB_DAILY_TAB);
+    return out;
+  }
+  const sidToShort = hpbSalonToShort_();
+  const v = hs.getDataRange().getValues();
+  if (v.length < 2) return out;
+
+  const num_ = function (x) {
+    if (x === '' || x === null || x === undefined) return 0;
+    const n = parseFloat(x.toString().replace(/,/g, ''));
+    return isNaN(n) ? 0 : n;
+  };
+  // ① 日付を集めて、新しいほうから HPB_DAILY_DAYS 日ぶんだけ使う
+  const daySet = {};
+  for (let i = 1; i < v.length; i++) {
+    const d = v[i][1] ? v[i][1].toString().replace(/[^\d]/g, '') : '';
+    if (d.length === 8) daySet[d] = 1;
+  }
+  const days = Object.keys(daySet).sort().slice(-HPB_DAILY_DAYS);
+  const dayAt = {};
+  days.forEach(function (d, i) { dayAt[d] = i; });
+  if (!days.length) return out;
+
+  // ② 店（略称）ごとに並べる。同じ店にHPBページが2つあるときは足す
+  const KEYS = ['pv', 'pv_avg', 'total_pv', 'total_pv_avg', 'rsv', 'rsv_avg', 'sales', 'sales_avg'];
+  const zero = function () { return days.map(function () { return 0; }); };
+  let at = '';
+  for (let i = 1; i < v.length; i++) {
+    const sid = v[i][0] ? v[i][0].toString().trim() : '';
+    const d = v[i][1] ? v[i][1].toString().replace(/[^\d]/g, '') : '';
+    const j = dayAt[d];
+    if (!sid || j === undefined) continue;
+    const short = sidToShort[sid];
+    if (!short) continue;
+    if (!out.stores[short]) {
+      out.stores[short] = {};
+      KEYS.forEach(function (k) { out.stores[short][k] = zero(); });
+    }
+    const o = out.stores[short];
+    // 列：2=PV自店 3=PV平均 4=総PV自店 5=総PV平均 6=予約数自店 7=予約数平均
+    //     8=予約売上高自店 9=予約売上高平均 10=取った日
+    for (let k = 0; k < KEYS.length; k++) o[KEYS[k]][j] += num_(v[i][2 + k]);
+    const got = v[i][10] ? v[i][10].toString().replace(/[^\d]/g, '') : '';
+    if (got > at) at = got;
+  }
+  out.days = days;
+  out.at = at ? (at.slice(0, 4) + '-' + at.slice(4, 6) + '-' + at.slice(6, 8)) : '';
+  Logger.log('HPB日別推移: %s店 / %s〜%s（取得 %s）',
+    Object.keys(out.stores).length, days[0], days[days.length - 1], out.at);
+  return out;
+}
+
 function buildBrandBreakdown_(since) {
   const out = {};   // out[YYYYMM][略称][ブランド] = {...}
 
@@ -1948,10 +2554,19 @@ function buildBrandBreakdown_(since) {
         const sid = hv[i][1] ? hv[i][1].toString().trim() : '';
         const ym = hv[i][2] ? hv[i][2].toString().trim().replace(/[^\d]/g, '').slice(0, 6) : '';
         if (!sid || !ym) continue;
+        // 列：3=サロン情報PV(自店) 4=同P同A平均 5=CVR(自店) 6=平均 7=ACR(自店) 8=平均
+        //     9=予約数(自店) 10=平均 11=予約売上高(自店) 12=平均 13=総PV(自店) 14=平均
+        //     17=ブログPV 19=クーポンメニューPV 21=フォトギャラリーPV
+        //   2026-12-22 依頼67：PV・CVR・ACR しか使っていなかったので、
+        //   予約数・予約売上高・総PV・クーポンPV と「同じプラン・同じエリアの平均」も持つ
         hpbMetrics[sid + '|' + ym] = {
-          pv: num_(hv[i][3]),
-          cvr: num_(hv[i][5]),
-          acr: num_(hv[i][7])
+          pv:  num_(hv[i][3]),  pv_avg:  num_(hv[i][4]),
+          cvr: num_(hv[i][5]),  cvr_avg: num_(hv[i][6]),
+          acr: num_(hv[i][7]),  acr_avg: num_(hv[i][8]),
+          rsv: num_(hv[i][9]),  rsv_avg: num_(hv[i][10]),
+          rsv_sales: num_(hv[i][11]), rsv_sales_avg: num_(hv[i][12]),
+          total_pv:  num_(hv[i][13]), total_pv_avg:  num_(hv[i][14]),
+          blog_pv:   num_(hv[i][17]), coupon_pv: num_(hv[i][19]), photo_pv: num_(hv[i][21])
         };
       }
     }
@@ -2084,6 +2699,11 @@ function buildBrandBreakdown_(since) {
             pages: [], salon_ids: [],
             reserve: 0, hpb_reserve: 0, visit: 0, contract: 0, blank_hold: 0,
             pv: null, cvr: null, acr: null,
+            // ▼ 依頼67で足した（自店とおなじプラン・おなじエリアの平均）
+            pv_avg: null, cvr_avg: null, acr_avg: null,
+            rsv: null, rsv_avg: null, rsv_sales: null, rsv_sales_avg: null,
+            total_pv: null, total_pv_avg: null,
+            blog_pv: null, coupon_pv: null, photo_pv: null,
             sales: null, new_sales: null, repeat_sales: null
           };
         }
@@ -2103,9 +2723,14 @@ function buildBrandBreakdown_(since) {
           // （2026-10-06：Belle柏は「Belle 柏」と「Belle 柏店」の2行が同じ
           //   サロンIDを指しており、二重に足してCVRが109.5%になっていた）
           seenSalon[info.salonId] = true;
-          if (hm.pv !== null) b.pv = (b.pv === null ? 0 : b.pv) + hm.pv;
-          if (hm.cvr !== null && (b.cvr === null || hm.cvr > b.cvr)) b.cvr = hm.cvr;
-          if (hm.acr !== null && (b.acr === null || hm.acr > b.acr)) b.acr = hm.acr;
+          // 数（PV・予約数・売上高）は足す。率（CVR・ACR）と平均はいちばん大きいものを使う
+          ['pv', 'rsv', 'rsv_sales', 'total_pv', 'blog_pv', 'coupon_pv', 'photo_pv',
+           'pv_avg', 'rsv_avg', 'rsv_sales_avg', 'total_pv_avg'].forEach(function (k) {
+            if (hm[k] !== null && hm[k] !== undefined) b[k] = (b[k] === null ? 0 : b[k]) + hm[k];
+          });
+          ['cvr', 'acr', 'cvr_avg', 'acr_avg'].forEach(function (k) {
+            if (hm[k] !== null && hm[k] !== undefined && (b[k] === null || hm[k] > b[k])) b[k] = hm[k];
+          });
         }
         if (sales !== undefined) b.sales = (b.sales === null ? 0 : b.sales) + sales;
         if (nSales !== undefined) b.new_sales = (b.new_sales === null ? 0 : b.new_sales) + nSales;
@@ -2655,6 +3280,9 @@ function getActualData(ss, fullNamesSet, listSheet, royalty_pattern, since, type
   //   これまでの「再アポ回収率」は、今月の再アポ契約 ÷ 今月の新規未契約 と、
   //   別の人どうしを割っていて意味がはっきりしなかったので作り直した。
   const reappoRecover = {};
+  // ▼ クーポンと契約（依頼67の2章）：新規の会計のクーポン名ごとに数える
+  //   { 月: { 店: { クーポン名: { n:新規数, c:契約数, amt:契約売上, cp:クーポン売上 } } } }
+  const couponAgg = {};
 
   targetMonths_().forEach(function(month) {
     if (since && month < since) return;
@@ -2796,6 +3424,8 @@ function getActualData(ss, fullNamesSet, listSheet, royalty_pattern, since, type
       //   サービス行の目印「消化」と合わせて「回数券を持っている人」の判定に使う。
       let shoukaRow = false;
       let couponAmt = 0;     // この会計のクーポン行の金額（新規／再アポに振り分ける）
+      let couponName = '';   // この会計のクーポンの名前（依頼67。金額がいちばん大きい行を代表に）
+      let couponNameAmt = 0;
       let hasOptionAmt = false;  // オプションの行に金額がある（option追加人数）
       let facContract = false;   // フェイシャル/ボディ/その他 × 「契約」＝サービス行忘れ対策のフォールバック
 
@@ -2834,7 +3464,10 @@ function getActualData(ss, fullNamesSet, listSheet, royalty_pattern, since, type
         // ▼ 依頼52a：メニュー名に「消化」を含む行（カテゴリ問わず）
         if (/消化/.test(menu)) shoukaRow = true;
         // ▼ 依頼52a：クーポン行の金額（カテゴリ=メニュー付クーポン、契約/消化/回数券/利用を含まない）
-        if (category === 'メニュー付クーポン' && !/契約|消化|回数券|利用/.test(menu)) couponAmt += amt;
+        if (category === 'メニュー付クーポン' && !/契約|消化|回数券|利用/.test(menu)) {
+          couponAmt += amt;
+          if (!couponName || amt > couponNameAmt) { couponName = menu; couponNameAmt = amt; }
+        }
 
         // ▼ サービス行ラベル（回数券フェーズ）
         if (category === 'サービス') {
@@ -2920,6 +3553,19 @@ function getActualData(ss, fullNamesSet, listSheet, royalty_pattern, since, type
             if (newReappoSignal || svcCont || svcEnd || svcUse) st.contracted = true;
           }
         }
+      }
+
+      // ▼ クーポンと契約（依頼67）：新規の会計を、クーポンの名前ごとに数える。
+      //   取り消しの会計は入れない。クーポンの行が無い会計は「クーポンなし」にまとめる。
+      if (shinki === '新規' && !isCancelled) {
+        const cName = couponName ? String(couponName).replace(/[　\s]+/g, ' ').trim() : '（クーポンなし）';
+        if (!couponAgg[month]) couponAgg[month] = {};
+        if (!couponAgg[month][storeName]) couponAgg[month][storeName] = {};
+        const ca = couponAgg[month][storeName];
+        if (!ca[cName]) ca[cName] = { n: 0, c: 0, amt: 0, cp: 0 };
+        ca[cName].n++;
+        ca[cName].cp += couponAmt;
+        if (isNewContract) { ca[cName].c++; ca[cName].amt += newContractAmt; }
       }
 
       // ▼ 継続：対象母数＝サービス行「終了/継続/追加」。成功＝対象 かつ 継続シグナル（継続/追加 or 契約フォールバック）
@@ -3310,6 +3956,9 @@ function getActualData(ss, fullNamesSet, listSheet, royalty_pattern, since, type
     });
   });
 
+  // ▼ クーポンと契約（依頼67）。buildData がここから読む
+  LAST_COUPON_AGG = couponAgg;
+
   return actual_data;
 }
 
@@ -3591,6 +4240,25 @@ function exportToGitHub() {
     Logger.log('✅ GitHubへのpush成功！ (' + now + ')');
   } else {
     Logger.log('❌ push失敗 HTTP ' + code + ': ' + putResp.getContentText().slice(0, 200));
+  }
+
+  // ▼ HPB掲載ページの情報（依頼67の1章）。
+  //   2026年10月8日で止まっていたので、毎日の更新で「取得日時が古い順に25店ずつ」取り直す。
+  //   150店なら6日で一周する。失敗してもデータの更新は終わっているので、ログだけ残す。
+  try {
+    refreshHpbCache(HPB_CACHE_DAILY);
+  } catch (e) {
+    Logger.log('⚠️ HPB掲載ページを取り直せません（データの更新は終わっています）: ' + e);
+  }
+
+  // ▼ 予約インサイト（依頼67の1章）。
+  //   作りはできていたのに、毎日の更新から呼んでいなかったので
+  //   data/reservation_insights.json が2026年6月で止まっていた。
+  //   失敗してもデータの更新は終わっているので、ログだけ残して続ける。
+  try {
+    exportReservationInsights();
+  } catch (e) {
+    Logger.log('⚠️ 予約インサイトを作れません（データの更新は終わっています）: ' + e);
   }
 }
 
@@ -4269,7 +4937,16 @@ function readHpbCache() {
   return result;
 }
 
-function refreshHpbCache() {
+/** 毎日の更新で少しずつ取り直す件数（依頼67の1章）。
+ *  150店を1日25店ずつなら6日で一周する。毎日の更新の時間を使いすぎないための上限。 */
+const HPB_CACHE_DAILY = 25;
+
+/**
+ * HPB掲載ページの情報（写真枚数・クーポン枚数・口コミ・評価）を取り直す。
+ *   limit を渡すと、取得日時が古い順にその件数だけ取り直す（毎日の更新用）。
+ *   省略すると今までどおり上から全部まわる（手で実行する用）。
+ */
+function refreshHpbCache(limit) {
   const ssMaster = getSS('SS_MASTER');
   const listSheet = ssMaster.getSheetByName('店舗一覧');
   if (!listSheet) { Logger.log('⚠️ 店舗一覧タブなし → HPB取得スキップ'); return; }
@@ -4299,11 +4976,30 @@ function refreshHpbCache() {
   const start = Date.now();
   let updated = 0, skipped = 0, errors = 0;
 
-  for (let i = 1; i < listData.length; i++) {
+  // ▼ まわる順番を決める。limit があるときは「取得日時が古い順」に並べ替えて、
+  //   その件数だけ取り直す（毎日ちょっとずつ新しくする）。
+  const order = [];
+  for (let i = 1; i < listData.length; i++) order.push(i);
+  if (limit) {
+    const fetchedAt = {};
+    for (let i = 1; i < cacheData.length; i++) {
+      const sh = cacheData[i][0] ? cacheData[i][0].toString().trim() : '';
+      if (sh) fetchedAt[sh] = cacheData[i][1] ? String(cacheData[i][1]) : '';
+    }
+    order.sort(function (a, b) {
+      const sa = listData[a][1] ? listData[a][1].toString().trim() : '';
+      const sb = listData[b][1] ? listData[b][1].toString().trim() : '';
+      return String(fetchedAt[sa] || '').localeCompare(String(fetchedAt[sb] || ''));
+    });
+  }
+
+  for (let oi = 0; oi < order.length; oi++) {
+    const i = order[oi];
     if ((Date.now() - start) / 1000 > HPB_FETCH_TIMEOUT_S) {
       Logger.log('⏱ タイムアウト前にカットオフ（次回継続）');
       break;
     }
+    if (limit && updated + errors >= limit) break;
     const short  = listData[i][1] ? listData[i][1].toString().trim() : '';
     const hpbUrl = listData[i][urlCol] ? listData[i][urlCol].toString().trim() : '';
     if (!short || !hpbUrl) { skipped++; continue; }

@@ -537,6 +537,58 @@ body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-ser
 /* ▼ 会計ルール整備中の店の断り */
 .detail-ref-note{font-size:12px;font-weight:700;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;
   border-left:4px solid #6366f1;border-radius:10px;padding:9px 14px;margin:0 0 12px}
+/* ▼ 🎟 クーポンと契約（依頼67） */
+.cp-bar{background:#fff;border:1px solid #ececf4;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.cp-bar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 0;font-size:12px;color:#8a8aa0}
+.cp-bar-row>span{min-width:56px;font-weight:700}
+.cp-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cp-chip{border:1.5px solid #e0e0ec;background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;
+  font-weight:700;color:#666;cursor:pointer;font-family:inherit}
+.cp-chip[aria-pressed="true"]{background:#1a1a2e;border-color:#1a1a2e;color:#fff}
+.cp-chip:hover[aria-pressed="false"]{border-color:#667eea;color:#667eea}
+.cp-select{font-size:12px;padding:4px 8px;border:1.5px solid #e0e0ec;border-radius:7px;font-family:inherit;background:#fff;max-width:230px}
+.cp-num{width:52px;font-size:12px;padding:3px 6px;border:1.5px solid #e0e0ec;border-radius:7px;font-family:inherit}
+.cp-sum{background:#fff;border:1px solid #ececf4;border-radius:12px;padding:10px 14px;margin-bottom:12px;
+  font-size:12.5px;color:#55556b;line-height:1.9}
+.cp-sum b{color:#1a1a2e;font-weight:800}
+.cp-note{display:block;font-size:11px;color:#8a8aa0}
+.cp-table-wrap{background:#fff;border:1px solid #ececf4;border-radius:12px;padding:6px 10px;overflow-x:auto}
+.cp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cp-table th,.cp-table td{padding:5px 8px;border-bottom:1px solid #ececf4;text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-table th{font-size:10.5px;color:#8a8aa0;font-weight:700;background:#f7f7fc;position:sticky;top:0}
+.cp-table th.cp-l,.cp-table td.cp-l{text-align:left;white-space:normal;max-width:460px}
+.cp-table td.cp-l{color:#1a1a2e;font-weight:600;line-height:1.5}
+.cp-table tr.cp-small td{color:#8a8aa0;font-style:normal}
+.cp-rate{font-weight:800}
+.cp-rate.cp-hi{color:#1e7a3c}
+.cp-rate.cp-lo{color:#b3261e}
+.cp-n{display:inline-block;font-size:10px;color:#8a8aa0;margin-left:5px;font-weight:600}
+.cp-low{display:inline-block;font-size:10px;font-weight:800;color:#b3261e;background:#fde4e1;
+  border-radius:999px;padding:1px 7px;margin-left:6px}
+.cp-up{color:#2f6fd0;font-weight:800}
+.cp-down{color:#b3261e;font-weight:800}
+.cp-sec{margin-top:16px}
+.cp-sec-h{font-size:14px;font-weight:800;color:#1a1a2e;margin-bottom:8px}
+.cp-sec-h span{font-size:11px;font-weight:600;color:#8a8aa0;margin-left:8px}
+.cp-warn{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:7px 11px;margin-bottom:8px}
+.cp-hear{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.cp-hear{grid-template-columns:1fr}}
+.cp-hear-b{background:#fff;border:1px solid #ececf4;border-radius:10px;padding:8px 10px;min-width:0}
+.cp-hear-h{font-size:12px;font-weight:800;color:#1a1a2e;margin-bottom:4px}
+.cp-hear-words{font-size:11.5px;color:#55556b;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.cp-hear-words span{background:#f7f7fc;border-radius:999px;padding:2px 10px}
+.cp-hear-words b{color:#1a1a2e}
+.hpbd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.hpbd-tab{font-size:11.5px;font-weight:700;color:#55556b;background:#f7f7fc;border:1px solid #e6e6f0;border-radius:999px;padding:3px 12px;cursor:pointer}
+.hpbd-tab:hover{background:#eef0fb}
+.hpbd-tab.on{background:#667eea;border-color:#667eea;color:#fff}
+.hpbd-leg{font-size:11px;color:#8a8aa3;display:flex;align-items:center;gap:5px;margin-top:4px}
+.hpbd-leg span{display:inline-block;width:14px;height:4px;border-radius:2px;margin-left:8px}
+.hpbd-k1{background:#667eea}
+.hpbd-k2{background:#f59e0b}
+.hpbd-at{font-size:11px;color:#9a9ab0;font-weight:600}
+.hpbd-warn{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:6px 11px;margin:6px 0}
 /* ▼ ③週次：今週の進捗（依頼64） */
 .wk-asof{background:#fff;border:1px solid #ececf4;border-radius:12px;padding:12px 16px;margin:0 0 14px;
   font-size:12.5px;color:#55556b;line-height:1.9}
@@ -652,6 +704,10 @@ body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-ser
 .wk-newteam b{color:#1a1a2e;font-size:13px}
 .wk-newteam-more{cursor:pointer;color:#2f6fd0;font-weight:700;margin-left:8px;background:none;padding:0}
 .wk-newteam-more:hover{text-decoration:underline}
+.wk-hpb{margin-top:6px;padding-top:6px;border-top:1px dashed #d8d8e6}
+.wk-hpb-row{font-size:11.5px;color:#55556b;padding:2px 0;cursor:pointer}
+.wk-hpb-row:hover{color:#2f6fd0}
+.wk-hpb-row b{color:#1a1a2e}
 .wk-hear-g{margin-bottom:14px}
 .wk-hear-gh{font-size:12.5px;font-weight:800;color:#1a1a2e;margin:10px 0 6px;padding-bottom:4px;
   border-bottom:1px solid #ececf4}
@@ -1036,6 +1092,8 @@ body.mobile .analysis-summary{grid-template-columns:repeat(4,1fr);gap:6px}
 .bb-brand{display:inline-flex;align-items:center;gap:6px}
 .bb-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .bb-na{color:#a0aec0}
+.bb-up{color:#1e7a3c;font-weight:800}
+.bb-down{color:#b3261e;font-weight:800}
 .bb-why{font-size:11px;color:#a0aec0;margin-left:4px}
 .bb-pages{font-size:11px;color:#a0aec0;font-weight:400;display:block;margin-top:2px;white-space:normal}
 @media(max-width:700px){
@@ -2033,6 +2091,7 @@ body.mobile .side-menu-overlay{display:block!important}
       <button class="nav-tab" id="navRanking" onclick="switchMainTab('ranking')">👤 スタッフ</button>
       <button class="nav-tab" id="navIssues"  onclick="switchMainTab('issues')">🔍 店舗の課題</button>
       <button class="nav-tab" id="navTracker" onclick="switchMainTab('tracker')">📅 週次・対策</button>
+      <button class="nav-tab" id="navCoupon"   onclick="switchMainTab('coupon')">🎟 クーポンと契約</button>
       <button class="nav-tab" id="navPayback" onclick="switchMainTab('payback')">💰 投資回収</button>
       <button class="nav-tab" id="navManual"  onclick="switchMainTab('manual')">📘 会計の入れ方・判定の基準</button>
     </div>
@@ -2531,6 +2590,17 @@ body.mobile .side-menu-overlay{display:block!important}
       <div id="trackerUdStatus"></div>
       <div id="weeklyBody"></div>
       <div id="trackerBody" style="display:none"></div>
+    </div>
+
+    <!-- 🎟 クーポンと契約（依頼67） -->
+    <div id="couponView" style="display:none">
+      <div class="page-head">
+        <div>
+          <div class="page-title">🎟 クーポンと契約</div>
+          <div class="page-meta" id="couponMeta">予約時のクーポンが契約につながっているかを見ます</div>
+        </div>
+      </div>
+      <div id="couponBody"></div>
     </div>
 
     <!-- ④ 投資回収 -->
@@ -3056,6 +3126,8 @@ const LS_TS_KEY        = 'limeFit_updatedAt';
 const LS_ACTUAL_KEY    = 'limeFit_actualData';
 const LS_PRICE_KEY     = 'limeFit_kaisukenPrices'; // 回数券の価格表（依頼57）
 const LS_WEEKLY_KEY    = 'limeFit_weeklyProgress'; // 今週の進捗（依頼64）
+const LS_COUPON_KEY    = 'limeFit_couponContract'; // クーポンと契約（依頼67）
+const LS_TARGET_KEY    = 'limeFit_target';          // 目標（依頼66でGASの TARGET に一本化）
 const LS_CACHE_KEY     = 'limeFit_cachedMonths'; // キャッシュ済み月一覧
 const LS_BOOTSTRAP_KEY = 'limeFit_bootstrapped'; // 全期間データ取得済みフラグ
 const LS_SS_KEY        = 'limeFit_storeShort';     // フル名→略称マップ
@@ -3316,6 +3388,26 @@ async function fetchData(){
     DATA.kaisuken_prices       = json.kaisuken_prices||null;
     // ▼ 今週の進捗（依頼64）。理想との比較・分布・原因と対策（GASで集計したもの）
     DATA.weekly_progress       = json.weekly_progress||null;
+    // ▼ クーポンと契約（依頼67）
+    DATA.coupon_contract       = json.coupon_contract||null;
+    // ▼ ヒアリングシート（依頼67の3章）
+    DATA.hearing               = json.hearing||null;
+    // ▼ HPBの日別推移（依頼67の1章）
+    DATA.hpb_daily             = json.hpb_daily||null;
+    // ▼ ここから下は data.json に入っていたのに画面が読んでいなかったもの（依頼67で発見）。
+    //   目標（依頼66でGASの TARGET に一本化）と、HPB掲載ページの状態、週の区切り。
+    DATA.target                = json.target||null;
+    DATA.target_breakdown      = json.target_breakdown||null;
+    DATA.store_hpb_data        = json.store_hpb_data||null;
+    DATA.store_hpb_url         = json.store_hpb_url||{};
+    DATA.weeks                 = json.weeks||null;
+    if (json.target) {
+      try { localStorage.setItem(LS_TARGET_KEY, JSON.stringify(
+        { target: json.target, breakdown: json.target_breakdown||null })); } catch(e){}
+    }
+    if (json.coupon_contract) {
+      try { localStorage.setItem(LS_COUPON_KEY, JSON.stringify(json.coupon_contract)); } catch(e){}
+    }
     if (json.weekly_progress) {
       try { localStorage.setItem(LS_WEEKLY_KEY, JSON.stringify(json.weekly_progress)); } catch(e){}
     }
@@ -3420,6 +3512,11 @@ function loadSavedTargets(){
   if(kp){ try{ DATA.kaisuken_prices=JSON.parse(kp); }catch(e){} }
   const wk=localStorage.getItem(LS_WEEKLY_KEY);
   if(wk){ try{ DATA.weekly_progress=JSON.parse(wk); }catch(e){} }
+  const cpj=localStorage.getItem(LS_COUPON_KEY);
+  if(cpj){ try{ DATA.coupon_contract=JSON.parse(cpj); }catch(e){} }
+  const tg=localStorage.getItem(LS_TARGET_KEY);
+  if(tg){ try{ const o=JSON.parse(tg); DATA.target=o.target||null;
+    DATA.target_breakdown=o.breakdown||null; }catch(e){} }
   if(actual){
     try{
       const ad=JSON.parse(actual);
@@ -4656,7 +4753,24 @@ function renderMainKpiRow(fstores, md, month){
         tKPair('reappo_contract_count','reappo_count'),
         rateOf(sumA(mdPrev,'reappo_contract_count'), sumA(mdPrev,'reappo_count')))
     + valCard('reappo','契約売上（再アポ）合計', sumA(md,'reappo_contract_sales'), 0, sumA(mdPrev,'reappo_contract_sales'), {yen:true})
-    + priceCard('royalty','再アポ契約単価平均', sumA(md,'reappo_contract_sales'), sumA(md,'reappo_contract_count'), tK('reappo_contract_sales'), tK('reappo_contract_count'));
+    + priceCard('royalty','再アポ契約単価平均', sumA(md,'reappo_contract_sales'), sumA(md,'reappo_contract_count'), tK('reappo_contract_sales'), tK('reappo_contract_count'))
+    // ▼ 2回目の来店（依頼67で画面に戻した。依頼51aでいったん隠していたもの）
+    //   新規で契約しなかった人が90日以内にまた来た数と、そこで契約した数。
+    //   新規の月に足しているので、直近の月はあとから増える（途中集計）。
+    + valCard('reappo','2回目の来店（人）', sumA(md,'reappo_visit_count'), 0, sumA(mdPrev,'reappo_visit_count'), {avg:true, unit:'人'})
+    + rateCard('rate','2回目の来店率',
+        rateOf(sumA(md,'reappo_visit_count'),
+               Math.max(0, sumA(md,'new_count') - sumA(md,'new_contract_count'))),
+        null,
+        rateOf(sumA(mdPrev,'reappo_visit_count'),
+               Math.max(0, sumA(mdPrev,'new_count') - sumA(mdPrev,'new_contract_count'))))
+    + valCard('reappo','取り返し（件）', sumA(md,'reappo_recover_count'), 0, sumA(mdPrev,'reappo_recover_count'), {avg:true, unit:'件'})
+    + rateCard('rate','取り返し率',
+        rateOf(sumA(md,'reappo_recover_count'),
+               Math.max(0, sumA(md,'new_count') - sumA(md,'new_contract_count'))),
+        null,
+        rateOf(sumA(mdPrev,'reappo_recover_count'),
+               Math.max(0, sumA(mdPrev,'new_count') - sumA(mdPrev,'new_contract_count'))));
 
   // ── ④ 継続 ──
   const gKeizoku =
@@ -4708,7 +4822,7 @@ function renderMainKpiRow(fstores, md, month){
       '<div class="mk-collapse-body"'+mkBodyAttr('store')+'>'+
         grp('store-total',  'g-sales',  '① 全体',          '8指標', gTotal)+
         grp('store-new',    'g-new',    '② 新規'+refTag(month),          '7指標', gNew)+
-        grp('store-reappo', 'g-reappo', '③ 再アポ'+refTag(month)+'<span class="keizoku-fixnote">11/17に数え方を変更（再来・消化なしの会計）</span>', '7指標', gReappo)+
+        grp('store-reappo', 'g-reappo', '③ 再アポ'+refTag(month)+'<span class="keizoku-fixnote">11/17に数え方を変更（再来・消化なしの会計）／12/22に2回目の来店を戻しました</span>', '11指標', gReappo)+
         grp('store-keizoku','g-keizoku','④ 継続'+refTag(month)+'<span class="keizoku-fixnote">11/5に計算を修正（それ以前の継続率は高く出ていました）／11/17に継続契約数を追加（目印が無くても数える）</span>', '11指標', gKeizoku)+
         grp('store-nr',     'g-nr',     '⑤ 新規＋再アポ'+refTag(month),  '3指標', gNR)+
         grp('store-other',  'g-sales',  '⑥ その他の売上',  '4指標', gOther)+
@@ -5538,11 +5652,252 @@ function bbNum(v){
 }
 
 /* 数字 or 「—」 */
+/* 件数などの数字。fmt() は「¥」を付けるので、PV・予約数・口コミ数には使えない
+ *   （依頼67でHPBの表を足したときに「¥819」「¥95件」と出てしまい気づいた） */
+function bbPlain(v){ return Math.round(v).toLocaleString('ja-JP'); }
+
 function bbCell(v, suffix, why){
   if(v===null||v===undefined){
     return '<span class="bb-na">—</span>' + (why?('<span class="bb-why">'+why+'</span>'):'');
   }
-  return fmt(v) + (suffix||'');
+  return bbPlain(v) + (suffix||'');
+}
+
+/* ============================================================
+ *  HPBの日別推移（依頼67の1章）
+ *    data.json の hpb_daily（GASが「日別推移」タブから作る）を
+ *    店舗詳細で日別のグラフにする。自店と、同じプラン・同じエリアの平均を並べる。
+ *    週次の取得が止まっていてタブが無いときは、何も出さない。
+ * ============================================================ */
+const HPB_DAILY_METRICS = [
+  { key: 'pv',       avg: 'pv_avg',       label: 'サロン情報PV' },
+  { key: 'total_pv', avg: 'total_pv_avg', label: '総PV' },
+  { key: 'rsv',      avg: 'rsv_avg',      label: '予約数' },
+  { key: 'sales',    avg: 'sales_avg',    label: '予約売上高', yen: true }
+];
+let hpbDailyMetric = 'pv';
+let hpbDailyStore  = '';
+
+function setHpbDailyMetric(k) {
+  hpbDailyMetric = k;
+  const el = document.getElementById('dHpbDaily');
+  if (el) el.innerHTML = hpbDailyChartHtml(hpbDailyStore);
+}
+
+/** 日付（YYYYMMDD）→ 「12/18」 */
+function hpbDayLabel(d) {
+  return String(d).slice(4, 6).replace(/^0/, '') + '/' + String(d).slice(6, 8);
+}
+
+function hpbDailyChartHtml(store) {
+  const hd = (typeof DATA !== 'undefined' && DATA.hpb_daily) ? DATA.hpb_daily : null;
+  if (!hd || !hd.days || !hd.days.length) return '';
+  const st = hd.stores ? hd.stores[store] : null;
+  if (!st) return '';
+  const m = HPB_DAILY_METRICS.filter(function (x) { return x.key === hpbDailyMetric; })[0]
+         || HPB_DAILY_METRICS[0];
+  const mine = st[m.key] || [], avg = st[m.avg] || [];
+  const days = hd.days;
+  const maxV = Math.max.apply(null, [1].concat(mine, avg));
+  const anyV = mine.some(function (v) { return v > 0; }) || avg.some(function (v) { return v > 0; });
+
+  const tabs = '<div class="hpbd-tabs">' + HPB_DAILY_METRICS.map(function (x) {
+    return '<button class="hpbd-tab' + (x.key === m.key ? ' on' : '') + '" onclick="setHpbDailyMetric(&quot;'
+         + escHtml(x.key) + '&quot;)">' + escHtml(x.label) + '</button>';
+  }).join('') + '</div>';
+
+  if (!anyV) {
+    return '<div class="chart-card"><div class="chart-card-head"><div>'
+         + '<div class="chart-card-title">📈 HPBの日別推移</div>'
+         + '<div class="chart-card-sub">この期間は数字がありません</div></div></div>'
+         + tabs + '</div>';
+  }
+
+  const W = 960, H = 220;
+  const padL = 56, padR = 14, padT = 16, padB = 30;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const slot = innerW / days.length;
+  const barW = Math.max(2, Math.min(14, slot * 0.6));
+  const yMax = maxV * 1.12;
+  const yAt = function (v) { return padT + innerH - innerH * (v / yMax); };
+  const fmtV = function (v) { return m.yen ? _shortYen(v) : bbPlain(v); };
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const py = padT + innerH - innerH * (i / 4);
+    grid += '<line x1="' + padL + '" y1="' + py.toFixed(1) + '" x2="' + (W - padR) + '" y2="'
+          + py.toFixed(1) + '" stroke="#eef0f8" stroke-width="1"/>'
+          + '<text x="' + (padL - 8) + '" y="' + (py + 3).toFixed(1) + '" text-anchor="end" '
+          + 'font-size="10" fill="#94a3b8" font-weight="600">' + fmtV(yMax * i / 4) + '</text>';
+  }
+  grid += '<line x1="' + padL + '" y1="' + yAt(0).toFixed(1) + '" x2="' + (W - padR) + '" y2="'
+        + yAt(0).toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.2"/>';
+
+  let bars = '', xlab = '', pts = [];
+  days.forEach(function (d, i) {
+    const cx = padL + slot * (i + 0.5);
+    const v = mine[i] || 0, a = avg[i] || 0;
+    if (v > 0) {
+      const y = yAt(v);
+      bars += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="'
+            + barW.toFixed(1) + '" height="' + (yAt(0) - y).toFixed(1) + '" fill="#667eea" rx="2">'
+            + '<title>' + hpbDayLabel(d) + '　自店 ' + fmtV(v) + '／同プラン・同エリアの平均 '
+            + fmtV(a) + '</title></rect>';
+    }
+    pts.push(cx.toFixed(1) + ',' + yAt(a).toFixed(1));
+    // ラベルは7日ごと（日数が少ないときは全部）
+    if (days.length <= 16 || i % 7 === 0 || i === days.length - 1) {
+      xlab += '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 14) + '" text-anchor="middle" '
+            + 'font-size="10" fill="#94a3b8" font-weight="600">' + hpbDayLabel(d) + '</text>';
+    }
+  });
+  const line = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#f59e0b" '
+             + 'stroke-width="2" stroke-linejoin="round"/>';
+
+  // 期間の合計で自店と平均をくらべる
+  let sm = 0, sa = 0;
+  mine.forEach(function (v) { sm += v || 0; });
+  avg.forEach(function (v) { sa += v || 0; });
+  const ratio = sa > 0 ? Math.round(sm / sa * 1000) / 10 : null;
+
+  return '<div class="chart-card"><div class="chart-card-head"><div>'
+       + '<div class="chart-card-title">📈 HPBの日別推移</div>'
+       + '<div class="chart-card-sub">' + hpbDayLabel(days[0]) + '〜' + hpbDayLabel(days[days.length - 1])
+       + '　合計 自店 <b>' + fmtV(sm) + '</b>／平均 ' + fmtV(sa)
+       + (ratio === null ? '' : ('　<span class="' + (ratio >= 100 ? 'bb-up' : 'bb-down') + '">'
+            + ratio + '%</span>'))
+       + (hd.at ? '　<span class="hpbd-at">' + escHtml(hd.at) + ' 取得</span>' : '')
+       + '</div></div></div>'
+       + tabs
+       + '<div class="chart-svg-wrap"><svg viewBox="0 0 ' + W + ' ' + H + '" '
+       + 'preserveAspectRatio="xMidYMid meet" role="img" aria-label="HPBの日別推移">'
+       + grid + bars + line + xlab + '</svg></div>'
+       + '<div class="hpbd-leg"><span class="hpbd-k1"></span>自店（棒）'
+       + '<span class="hpbd-k2"></span>同じプラン・同じエリアの平均（線）</div>'
+       + '</div>';
+}
+
+/* ── HPB掲載ページの状態（口コミ・評価・写真・クーポン）──
+ *   取得（refreshHpbCache）は毎日の更新のあと25店ずつ。
+ *   写真枚数・クーポン枚数・評価は、いまのHPBのページからは取れていないので
+ *   （139店すべて0・評価は1店だけ / 2026-12-22 調べ）、0を「0枚」とは書かず
+ *   「取れていません」と出す。取れるようになったら自動で数字に変わる。
+ */
+function hpbAnyValue(key) {
+  const all = (typeof DATA !== 'undefined' && DATA.store_hpb_data) ? DATA.store_hpb_data : null;
+  if (!all) return false;
+  return Object.keys(all).some(function (k) {
+    const v = all[k] ? all[k][key] : null;
+    return v !== null && v !== undefined && v !== '' && Number(v) > 0;
+  });
+}
+
+function hpbDateLabel(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return String(v).slice(0, 10);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+function hpbPageStateHtml(store) {
+  const d = (typeof DATA !== 'undefined' && DATA.store_hpb_data) ? DATA.store_hpb_data[store] : null;
+  if (!d) return '';
+  const url = (DATA.store_hpb_url && DATA.store_hpb_url[store]) || '';
+  const n = function (v) {
+    if (v === null || v === undefined || v === '') return null;
+    const x = Number(v);
+    return isNaN(x) ? null : x;
+  };
+  const rev = n(d.review_count);
+  const lastRev = hpbDateLabel(d.last_review_date);
+  const warn = [];
+  if (rev === 0) {
+    warn.push('口コミが0件');
+  } else if (lastRev) {
+    const days = Math.round((Date.now() - new Date(lastRev).getTime()) / 86400000);
+    if (days > 90) warn.push('最後の口コミから' + days + '日たっています');
+  }
+  if (hpbAnyValue('photo_count')  && n(d.photo_count)  === 0) warn.push('写真が0枚');
+  if (hpbAnyValue('coupon_count') && n(d.coupon_count) === 0) warn.push('クーポンが0枚');
+
+  // 取れていない項目は「0枚」ではなく理由を出す
+  const cell = function (key, v, suf) {
+    if (v === null || (v === 0 && !hpbAnyValue(key))) {
+      return '<span class="bb-na">—</span><span class="bb-why">取れていません</span>';
+    }
+    return bbPlain(v) + (suf || '');
+  };
+  const at = hpbDateLabel(d.fetched_at);
+  const old = at && (Date.now() - new Date(at).getTime()) / 86400000 > 21;
+  return '<div class="bb-note" style="margin-top:14px"><b>HPB掲載ページの状態</b>'
+       + (at ? '<span class="hpbd-at">　' + escHtml(at) + ' 取得'
+             + (old ? '（古いままです）' : '') + '</span>' : '')
+       + (url ? '　<a href="' + escHtml(url) + '" target="_blank" rel="noopener">ページを開く</a>' : '')
+       + '</div>'
+       + (d.error ? '<div class="hpbd-warn">⚠️ 取得できませんでした：' + escHtml(String(d.error)) + '</div>' : '')
+       + (warn.length ? '<div class="hpbd-warn">⚠️ ' + warn.map(escHtml).join('／') + '</div>' : '')
+       + '<table class="bb-table"><thead><tr><th>口コミ</th><th>最後の口コミ</th><th>評価</th>'
+       + '<th>写真</th><th>クーポン</th></tr></thead><tbody><tr>'
+       + '<td>' + cell('review_count', rev, '件') + '</td>'
+       + '<td>' + escHtml(lastRev || '—') + '</td>'
+       + '<td>' + (n(d.rating) === null
+            ? '<span class="bb-na">—</span><span class="bb-why">取れていません</span>' : n(d.rating)) + '</td>'
+       + '<td>' + cell('photo_count',  n(d.photo_count),  '枚') + '</td>'
+       + '<td>' + cell('coupon_count', n(d.coupon_count), '枚') + '</td>'
+       + '</tr></tbody></table>';
+}
+
+/* HPBレポート：自店と「同じプラン・同じエリアの平均」を並べる（依頼67の1章）。
+ *   ブランドが1つだけの店でも出す（複数ブランドの店は足し合わせる）
+ */
+function hpbReportTableHtml(per, brands){
+  if(!per || !brands || !brands.length) return '';
+    const rows = [
+      { k:'pv',        a:'pv_avg',        l:'サロン情報PV' },
+      { k:'total_pv',  a:'total_pv_avg',  l:'総PV' },
+      { k:'cvr',       a:'cvr_avg',       l:'CVR',  pct:true },
+      { k:'acr',       a:'acr_avg',       l:'ACR',  pct:true },
+      { k:'rsv',       a:'rsv_avg',       l:'予約数' },
+      { k:'rsv_sales', a:'rsv_sales_avg', l:'予約売上高', yen:true },
+      { k:'coupon_pv', a:null,            l:'クーポンメニューPV' },
+      { k:'blog_pv',   a:null,            l:'ブログPV' },
+      { k:'photo_pv',  a:null,            l:'フォトギャラリーPV' }
+    ];
+    const sum = {};
+    brands.forEach(function(k){
+      rows.forEach(function(r){
+        [r.k, r.a].forEach(function(key){
+          if(!key) return;
+          const v = per[k][key];
+          if(v===null||v===undefined) return;
+          sum[key] = (sum[key]||0) + v;
+        });
+      });
+    });
+    const has = rows.some(function(r){ return sum[r.k]!==undefined; });
+    if(!has) return '';
+    const f = function(r, key){
+      const v = sum[key];
+      if(v===null||v===undefined) return '<span class="bb-na">—</span>';
+      if(r.pct) return (Math.round(v*10)/10)+'%';
+      if(r.yen) return fmt(Math.round(v));
+      return bbPlain(v);
+    };
+    let t = '<div class="bb-note" style="margin-top:14px"><b>HPBレポート（自店と、同じプラン・同じエリアの平均）</b></div>'
+          + '<table class="bb-table"><thead><tr><th>項目</th><th>自店</th><th>同プラン・同エリアの平均</th><th>差</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      if(sum[r.k]===undefined) return;
+      const mine = sum[r.k], avg = r.a ? sum[r.a] : undefined;
+      let diff = '<span class="bb-na">—</span>';
+      if(avg!==undefined && avg!==null && avg>0){
+        const d = Math.round(mine/avg*1000)/10;
+        diff = '<span class="' + (d>=100?'bb-up':'bb-down') + '">' + d + '%</span>';
+      }
+      t += '<tr><td>'+r.l+'</td><td>'+f(r,r.k)+'</td><td>'
+         + (r.a ? f(r,r.a) : '<span class="bb-na">—</span>') + '</td><td>'+diff+'</td></tr>';
+    });
+    return t + '</tbody></table>';
+  
 }
 
 function renderBrandBreakdown(store){
@@ -5553,8 +5908,23 @@ function renderBrandBreakdown(store){
   const per = perMonth ? perMonth[store] : null;
   const brands = per ? Object.keys(per) : [];
 
-  // ブランドが1つしか無い店舗では出さない（合計と同じ表になってしまう）
-  if(!per || brands.length < 2){ el.style.display='none'; el.innerHTML=''; return; }
+  // ブランドが1つしか無い店舗では、ブランド別の表は出さない（合計と同じ表になってしまう）。
+  //   ただし HPBレポート・掲載ページの状態・日別推移は、1ブランドの店でも出す（依頼67）。
+  //   ここを「何も出さない」にしていたため、依頼67で足したHPBの3つが
+  //   複数ブランドの店（24店）にしか出ていなかった。
+  if(!per || brands.length < 2){
+    hpbDailyStore = store;
+    const only = hpbReportTableHtml(per, brands) + hpbPageStateHtml(store);
+    const onlyChart = hpbDailyChartHtml(store);
+    if(!only && !onlyChart){ el.style.display='none'; el.innerHTML=''; return; }
+    el.innerHTML = '<div class="bb-wrap">'
+      + '<div class="bb-head"><div class="bb-title">📊 HPBの数字</div></div>'
+      + only
+      + (onlyChart ? ('<div id="dHpbDaily">' + onlyChart + '</div>') : '')
+      + '</div>';
+    el.style.display = '';
+    return;
+  }
 
   // HPB経由の予約が多い順
   brands.sort(function(a,b){ return (per[b].hpb_reserve||0)-(per[a].hpb_reserve||0); });
@@ -5615,14 +5985,26 @@ function renderBrandBreakdown(store){
      + '<td>'+(anySales?(fmt(tot.repeat_sales)+'円'):'<span class="bb-na">—</span>')+'</td>'
      + '</tr>';
   h += '</tbody></table>';
+
+  h += hpbReportTableHtml(per, brands);
+
+  // ▼ HPB掲載ページの状態（写真・クーポン・口コミ・評価）
+  h += hpbPageStateHtml(store);
+
   h += '<div class="bb-note" style="margin-top:10px;margin-bottom:0">'
      + 'PV・CVR・ACR はHPBレポートの値をそのまま出しています（HPBのCVRは100%を超えることがあります）。'
+     + '「同プラン・同エリアの平均」はHPBレポートが出している比較用の数字です。'
      + '来店・契約はサロンボードの予約ステータス由来のため、'
      + 'BM会計の店舗では受付待ちのまま残る分が来店に数えられません。'
      + '売上・新規売上・再来売上はサロンボード会計の店舗だけブランド別に出せます'
      + '（BM会計は店舗単位の明細しか無いため「BM会計」と出ます）。'
      + '</div>';
   h += '</div>';
+
+  // ▼ 日別の推移（依頼67）。タブが無いときは何も出ない
+  hpbDailyStore = store;
+  const dc = hpbDailyChartHtml(store);
+  if (dc) h += '<div id="dHpbDaily">' + dc + '</div>';
 
   el.innerHTML = h;
   el.style.display = '';
@@ -6918,6 +7300,7 @@ const MAIN_TABS = {
   ranking:  { view:'rankingView',  nav:'navRanking',  hash:'staff'    },
   issues:   { view:'issuesView',   nav:'navIssues',   hash:'issues'   },
   tracker:  { view:'trackerView',  nav:'navTracker',  hash:'tracker'  },
+  coupon:   { view:'couponView',   nav:'navCoupon',   hash:'coupon'   },
   payback:  { view:'paybackView',  nav:'navPayback',  hash:'payback'  },
   manual:   { view:'manualView',   nav:'navManual',   hash:'manual'   }
 };
@@ -6961,6 +7344,7 @@ function switchMainTab(tab, opts) {
     try { if (typeof renderPaybackPage === 'function') renderPaybackPage(focusStore ? { store: focusStore } : null); }
     catch(e){ console.warn('投資回収を出せません', e); }
   }
+  if (tab === 'coupon')  { try { renderCouponPage(); } catch(e){ console.warn('クーポンと契約を出せません', e); } }
   if (tab === 'manual')  { try { renderManualPage(); } catch(e){ console.warn('判定の基準を出せません', e); } }
   renderSubPage(tab);
   if (!(opts && opts.silent)) setRouteHash(MAIN_TABS[tab].hash);
@@ -7873,6 +8257,381 @@ function buildIssueBoard(month) {
 }
 
 /* ============================================================
+ *  🎟 クーポンと契約（依頼67の2章）
+ *  ------------------------------------------------------------
+ *  予約時のクーポンが契約につながっているかを見る。
+ *  数字は data.json の coupon_contract（GASの buildCouponContract_）だけを読む。
+ *
+ *    新規数・契約数・契約率・契約単価 … 売上明細の「新規の会計」から
+ *    予約数・来店数・来店率           … 予約情報から（クーポンの名前でつなぐ）
+ *  ★お客様の名前では突き合わせていないので、個人情報は入っていない。
+ * ============================================================ */
+let cpPeriod  = 'this';    // 'this'（今月）／'prev'（先月）／'3m'（直近3か月）
+let cpGroupBy = 'name';    // 'name'（クーポンごと）／'band'（価格帯）／'kind'（種類）
+let cpBrand   = '';        // ''（全体）／グループのキー
+let cpSort    = 'rate';    // 'rate'（契約率の高い順）／'rate_asc'／'n'（新規の多い順）
+let cpMinN    = 5;         // これ未満の新規数は「その他」にまとめる
+let cpStore   = '';        // 店舗ごとに見るときの店
+
+function cpData() {
+  const c = DATA && DATA.coupon_contract;
+  return (c && c.months && c.months.length) ? c : null;
+}
+function cpYen(v) { return Math.round(v || 0).toLocaleString('ja-JP') + '円'; }
+function cpPct(num, den) { return den > 0 ? (Math.round(num / den * 1000) / 10) + '%' : '—'; }
+function cpRate(num, den) { return den > 0 ? num / den : null; }
+
+/** 期間に含まれる月 */
+function cpMonths(c) {
+  const ms = c.months.slice();
+  if (cpPeriod === 'this') return ms.slice(-1);
+  if (cpPeriod === 'prev') return ms.length >= 2 ? [ms[ms.length - 2]] : ms.slice(-1);
+  return ms;
+}
+
+/** 価格帯のキー → ラベル */
+function cpBandLabel(c, key) {
+  const b = (c.config.bands || []).filter(function (x) { return x.key === key; })[0];
+  return b ? b.label : key;
+}
+function cpKindLabel(c, key) {
+  const k = (c.config.kind_labels || []).filter(function (x) { return x.key === key; })[0];
+  return k ? k.label : key;
+}
+/** クーポン1件の平均価格から価格帯を決める（GASの区切りと同じ） */
+function cpBandOf(c, price) {
+  const bands = c.config.bands || [];
+  for (let i = 0; i < bands.length; i++) {
+    const b = bands[i];
+    if ((b.min == null || price >= b.min) && (b.max == null || price < b.max)) return b.key;
+  }
+  return bands.length ? bands[bands.length - 1].key : 'p0';
+}
+
+/**
+ * いまの絞り込みで集計する。
+ *   store を渡すとその店だけ。monthsOverride を渡すとその月だけ（月ごとの動きで使う）。
+ *   戻り値: [{ key, label, n, c, amt, cp, b, v }]
+ */
+function cpAggregate(c, store, monthsOverride) {
+  const months = monthsOverride || cpMonths(c);
+  const acc = {};
+  const add = function (key, label, o) {
+    if (!acc[key]) acc[key] = { key: key, label: label, n: 0, c: 0, amt: 0, cp: 0, b: 0, v: 0, ids: {} };
+    const t = acc[key];
+    t.n += o.n || 0; t.c += o.c || 0; t.amt += o.amt || 0; t.cp += o.cp || 0;
+    if (o.id != null) t.ids[o.id] = 1;
+  };
+  months.forEach(function (ym) {
+    const m = c.by_month[ym];
+    if (!m) return;
+    if (store) {
+      (m.stores[store] || []).forEach(function (r) {
+        // r = [id, n, c, amt, cp]
+        add(String(r[0]), c.names[r[0]], { id: r[0], n: r[1], c: r[2], amt: r[3], cp: r[4] });
+      });
+    } else {
+      Object.keys(m.coupons).forEach(function (id) {
+        const t = m.coupons[id];
+        let n = t.n, cc = t.c, amt = t.amt, cp = t.cp;
+        if (cpBrand) {
+          const g = (t.g || {})[cpBrand];
+          if (!g) return;
+          n = g.n; cc = g.c; amt = g.amt;
+          cp = t.n > 0 ? t.cp * (g.n / t.n) : 0;   // クーポン売上はブランドの割合で分ける（目安）
+        }
+        add(String(id), c.names[id], { id: +id, n: n, c: cc, amt: amt, cp: cp });
+      });
+    }
+  });
+  // 予約数・来店数（ブランド別・店別には出せないので、全体のときだけ足す）
+  if (!store && !cpBrand) {
+    months.forEach(function (ym) {
+      const m = c.by_month[ym];
+      if (!m) return;
+      Object.keys(m.booked || {}).forEach(function (id) {
+        if (!acc[String(id)]) return;
+        acc[String(id)].b += m.booked[id].b || 0;
+        acc[String(id)].v += m.booked[id].v || 0;
+      });
+    });
+  }
+
+  let list = Object.keys(acc).map(function (k) { return acc[k]; });
+
+  // まとめ方（価格帯・種類）
+  if (cpGroupBy !== 'name') {
+    const g = {};
+    list.forEach(function (x) {
+      const id = +x.key;
+      const key = (cpGroupBy === 'kind')
+        ? (c.kinds[id] || 'other')
+        : cpBandOf(c, x.n > 0 ? x.cp / x.n : 0);
+      const label = (cpGroupBy === 'kind') ? cpKindLabel(c, key) : cpBandLabel(c, key);
+      if (!g[key]) g[key] = { key: key, label: label, n: 0, c: 0, amt: 0, cp: 0, b: 0, v: 0, kinds: 0 };
+      const t = g[key];
+      t.n += x.n; t.c += x.c; t.amt += x.amt; t.cp += x.cp; t.b += x.b; t.v += x.v; t.kinds++;
+    });
+    list = Object.keys(g).map(function (k) { return g[k]; });
+  } else {
+    // 新規が少ないクーポンは「その他」にまとめる（数が多すぎて読めないため）
+    const small = { key: '__small', label: '新規' + cpMinN + '人未満のクーポン', n: 0, c: 0, amt: 0, cp: 0, b: 0, v: 0, kinds: 0, small: true };
+    const keep = [];
+    list.forEach(function (x) {
+      if (x.n >= cpMinN) { keep.push(x); return; }
+      small.n += x.n; small.c += x.c; small.amt += x.amt; small.cp += x.cp;
+      small.b += x.b; small.v += x.v; small.kinds++;
+    });
+    list = keep;
+    if (small.n > 0) list.push(small);
+  }
+  return list;
+}
+
+function cpSortList(list) {
+  const sorted = list.slice();
+  const small = sorted.filter(function (x) { return x.small; });
+  const main  = sorted.filter(function (x) { return !x.small; });
+  main.sort(function (a, b) {
+    if (cpSort === 'n') return b.n - a.n;
+    const ra = cpRate(a.c, a.n), rb = cpRate(b.c, b.n);
+    if (ra == null) return 1;
+    if (rb == null) return -1;
+    return cpSort === 'rate_asc' ? (ra - rb) : (rb - ra);
+  });
+  return main.concat(small);
+}
+
+/** 表 */
+function cpTable(c, list, avgRate) {
+  if (!list.length) return '<div class="page-ph"><p>この絞り込みでは出せるものがありません。</p></div>';
+  const showBooking = (c.config.has_booking && !cpStore && !cpBrand);
+  let h = '<div class="cp-table-wrap"><table class="cp-table"><thead><tr>'
+        + '<th class="cp-l">' + (cpGroupBy === 'name' ? 'クーポン' : (cpGroupBy === 'kind' ? '種類' : '価格帯')) + '</th>'
+        + (showBooking ? '<th>予約</th><th>来店</th><th>来店率</th>' : '')
+        + '<th>新規</th><th>契約</th><th>契約率</th><th>契約単価</th><th>クーポン単価</th>'
+        + '</tr></thead><tbody>';
+  list.forEach(function (x) {
+    const r = cpRate(x.c, x.n);
+    const low = (avgRate != null && r != null && x.n >= cpMinN && r < avgRate * 0.7);
+    const tone = r == null ? '' : (r >= 0.4 ? ' cp-hi' : (r >= 0.2 ? '' : ' cp-lo'));
+    h += '<tr' + (x.small ? ' class="cp-small"' : '') + '>'
+       + '<td class="cp-l">' + escHtml(x.label || '—')
+       + (x.kinds > 1 ? '<span class="cp-n">' + x.kinds + '種類</span>' : '')
+       + (low ? '<span class="cp-low">契約率が低い</span>' : '')
+       + '</td>'
+       + (showBooking ? '<td>' + (x.b || '—') + '</td><td>' + (x.v || '—') + '</td>'
+                      + '<td>' + (x.b ? cpPct(x.v, x.b) : '—') + '</td>' : '')
+       + '<td>' + x.n + '</td><td>' + x.c + '</td>'
+       + '<td class="cp-rate' + tone + '">' + cpPct(x.c, x.n) + '</td>'
+       + '<td>' + (x.c > 0 ? cpYen(x.amt / x.c) : '—') + '</td>'
+       + '<td>' + (x.n > 0 ? cpYen(x.cp / x.n) : '—') + '</td>'
+       + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+/** 月ごとの推移（上位のクーポン／種類） */
+function cpTrend(c) {
+  if (c.months.length < 2) return '';
+  const rows = {};
+  c.months.forEach(function (ym) {
+    const list = cpAggregate(c, cpStore, [ym]);
+    list.forEach(function (x) {
+      if (x.small) return;
+      if (!rows[x.key]) rows[x.key] = { label: x.label, by: {} };
+      rows[x.key].by[ym] = { n: x.n, c: x.c };
+    });
+  });
+  const keys = Object.keys(rows).map(function (k) {
+    let n = 0; c.months.forEach(function (ym) { n += (rows[k].by[ym] || {}).n || 0; });
+    return { k: k, n: n };
+  }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
+  if (!keys.length) return '';
+  let h = '<div class="cp-sec"><div class="cp-sec-h">月ごとの動き'
+        + '<span>新規の多いもの' + keys.length + '件。契約率（新規数）</span></div>'
+        + '<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th class="cp-l">'
+        + (cpGroupBy === 'name' ? 'クーポン' : (cpGroupBy === 'kind' ? '種類' : '価格帯')) + '</th>'
+        + c.months.map(function (ym) {
+            return '<th>' + ((typeof MONTH_MAP !== 'undefined' && MONTH_MAP[ym]) || ym) + '</th>'; }).join('')
+        + '<th>動き</th></tr></thead><tbody>';
+  keys.forEach(function (o) {
+    const row = rows[o.k];
+    const vals = c.months.map(function (ym) { return row.by[ym] || null; });
+    const first = vals.filter(function (v) { return v && v.n > 0; })[0];
+    const lastv = vals.slice().reverse().filter(function (v) { return v && v.n > 0; })[0];
+    const d = (first && lastv && first.n > 0 && lastv.n > 0)
+      ? (lastv.c / lastv.n - first.c / first.n) * 100 : null;
+    h += '<tr><td class="cp-l">' + escHtml(row.label) + '</td>'
+       + vals.map(function (v) {
+           return '<td>' + (v && v.n ? cpPct(v.c, v.n) + '<span class="cp-n">' + v.n + '</span>' : '—') + '</td>';
+         }).join('')
+       + '<td class="' + (d == null ? '' : (d >= 0 ? 'cp-up' : 'cp-down')) + '">'
+       + (d == null ? '—' : (d >= 0 ? '↑' : '↓') + Math.abs(Math.round(d * 10) / 10) + 'pt') + '</td></tr>';
+  });
+  return h + '</tbody></table></div></div>';
+}
+
+/* ── 新規顧客ヒアリングシート（依頼67の3章）──
+ *   Googleフォームの回答。氏名は data.json に入れていないので画面にも出ない。
+ *   回答が0件・スプシ未設定でも崩れないようにする。
+ */
+function cpHearSection() {
+  const h = DATA && DATA.hearing;
+  if (!h) {
+    return '<div class="cp-sec"><div class="cp-sec-h">ヒアリングシート</div>'
+         + '<div class="page-ph"><p>まだ回答がありません'
+         + '（Googleフォームの回答スプシを、GASのスクリプトプロパティ <code>SS_HEARING</code> に入れると出ます）。</p></div></div>';
+  }
+  if (!h.total) {
+    return '<div class="cp-sec"><div class="cp-sec-h">ヒアリングシート</div>'
+         + '<div class="page-ph"><p>まだ回答がありません。</p></div></div>';
+  }
+  const blk = function (title, obj) {
+    const keys = Object.keys(obj || {}).sort(function (a, b) { return obj[b].n - obj[a].n; });
+    if (!keys.length) return '';
+    let t = '<div class="cp-hear-b"><div class="cp-hear-h">' + escHtml(title) + '</div>'
+          + '<table class="cp-table"><thead><tr><th class="cp-l">区分</th><th>件数</th>'
+          + '<th>契約</th><th>契約率</th></tr></thead><tbody>';
+    keys.forEach(function (k) {
+      const o = obj[k];
+      t += '<tr><td class="cp-l">' + escHtml(k) + '</td><td>' + o.n + '</td><td>' + o.c + '</td>'
+         + '<td class="cp-rate">' + cpPct(o.c, o.n) + '</td></tr>';
+    });
+    return t + '</tbody></table></div>';
+  };
+  const by = h.by || {};
+  let out = '<div class="cp-sec"><div class="cp-sec-h">ヒアリングシート'
+          + '<span class="cp-note">回答 ' + h.total + '件／契約 ' + h.contract + '件（' + cpPct(h.contract, h.total) + '）'
+          + '　' + escHtml((h.months || []).map(function (ym) {
+              return (typeof MONTH_MAP !== 'undefined' && MONTH_MAP[ym]) || ym; }).join('・'))
+          + '　氏名は出していません</span></div>';
+  if ((h.unmapped || []).length) {
+    out += '<div class="cp-warn">店舗名が合わない回答：'
+         + h.unmapped.map(function (x) { return escHtml(x.name) + '（' + x.n + '件）'; }).join('、')
+         + '　店舗一覧の略称に合わせて入力してください</div>';
+  }
+  out += '<div class="cp-hear">'
+       + blk('年代', by.band) + blk('性別', by.gender) + blk('お悩み', by.worry)
+       + blk('エステ経験', by.este) + blk('クリニック経験', by.clinic) + blk('職業', by.job)
+       + '</div>';
+  if ((h.reason_words || []).length) {
+    out += '<div class="cp-hear-words">断り理由によく出る言葉：'
+         + h.reason_words.map(function (w) {
+             return '<span>' + escHtml(w.word) + ' <b>' + w.n + '</b></span>'; }).join('')
+         + '</div>';
+  }
+  if ((h.reasons || []).length) {
+    out += '<div class="cp-hear-h" style="margin-top:10px">断り理由（未契約の回答 ' + h.reasons.length + '件）</div>'
+         + '<div class="cp-table-wrap"><table class="cp-table"><thead><tr>'
+         + '<th class="cp-l">店舗</th><th>日付</th><th>年代</th><th class="cp-l">お悩み</th><th class="cp-l">断り理由</th>'
+         + '</tr></thead><tbody>'
+         + h.reasons.slice(0, 60).map(function (r) {
+             return '<tr><td class="cp-l">' + escHtml(r.store || '—') + '</td><td>' + escHtml(r.date || '—') + '</td>'
+                  + '<td>' + escHtml(r.band || '—') + '</td><td class="cp-l">' + escHtml(r.worry || '—') + '</td>'
+                  + '<td class="cp-l">' + escHtml(r.reason || '—') + '</td></tr>';
+           }).join('')
+         + '</tbody></table></div>';
+    if (h.reasons.length > 60) out += '<div class="cp-note">はじめの60件だけ出しています。</div>';
+  }
+  return out + '</div>';
+}
+
+function cpSet(what, v) {
+  if (what === 'period') cpPeriod = v;
+  if (what === 'groupby') cpGroupBy = v;
+  if (what === 'brand') cpBrand = v;
+  if (what === 'sort') cpSort = v;
+  if (what === 'store') cpStore = v;
+  if (what === 'minn') cpMinN = Math.max(1, parseInt(v, 10) || 5);
+  renderCouponPage();
+}
+
+function cpChips(what, items, now) {
+  return '<div class="cp-chips">' + items.map(function (it) {
+    return '<button class="cp-chip" aria-pressed="' + (it.v === now) + '" onclick="cpSet('
+         + JSON.stringify(what) + ',' + JSON.stringify(it.v) + ')">' + escHtml(it.l) + '</button>';
+  }).join('') + '</div>';
+}
+
+function renderCouponPage() {
+  const el = document.getElementById('couponBody');
+  if (!el) return;
+  const c = cpData();
+  if (!c) {
+    // クーポンの集計がまだでも、ヒアリングの回答があれば下に出す
+    el.innerHTML = '<div class="page-ph"><p>クーポンと契約は、次のデータの更新から出ます'
+      + '（毎日15時台の更新、またはGASで <code>exportToGitHub</code> を1回実行）。</p></div>'
+      + cpHearSection();
+    return;
+  }
+  const months = cpMonths(c);
+  const mLabel = months.map(function (ym) {
+    return (typeof MONTH_MAP !== 'undefined' && MONTH_MAP[ym]) || ym; }).join('・');
+
+  // 全体の平均契約率（低いクーポンの印に使う）
+  const all = cpAggregate(c, cpStore);
+  let tn = 0, tc = 0;
+  all.forEach(function (x) { tn += x.n; tc += x.c; });
+  const avgRate = tn > 0 ? tc / tn : null;
+
+  const groups = (DATA.weekly_progress && DATA.weekly_progress.config
+                  && DATA.weekly_progress.config.groups) || [];
+  const stores = [];
+  months.forEach(function (ym) {
+    const m = c.by_month[ym];
+    if (!m) return;
+    Object.keys(m.stores).forEach(function (s) { if (stores.indexOf(s) < 0) stores.push(s); });
+  });
+  stores.sort();
+
+  let h = '';
+  h += '<div class="cp-bar">'
+     + '<div class="cp-bar-row"><span>期間</span>'
+     + cpChips('period', [{ v: 'this', l: '今月' }, { v: 'prev', l: '先月' },
+                          { v: '3m', l: '直近' + c.months.length + 'か月' }], cpPeriod) + '</div>'
+     + '<div class="cp-bar-row"><span>まとめ方</span>'
+     + cpChips('groupby', [{ v: 'name', l: 'クーポンごと' }, { v: 'band', l: '価格帯' },
+                           { v: 'kind', l: '種類' }], cpGroupBy) + '</div>'
+     + '<div class="cp-bar-row"><span>ブランド</span>'
+     + cpChips('brand', [{ v: '', l: '全体' }].concat(groups.map(function (g) {
+         return { v: g.key, l: g.label }; })), cpBrand) + '</div>'
+     + '<div class="cp-bar-row"><span>並び</span>'
+     + cpChips('sort', [{ v: 'rate', l: '契約率が高い順' }, { v: 'rate_asc', l: '契約率が低い順' },
+                        { v: 'n', l: '新規が多い順' }], cpSort) + '</div>'
+     + '<div class="cp-bar-row"><span>店舗</span>'
+     + '<select class="cp-select" onchange="cpSet(\'store\', this.value)">'
+     + '<option value=""' + (cpStore ? '' : ' selected') + '>全体</option>'
+     + stores.map(function (s) {
+         return '<option value="' + escHtml(s) + '"' + (cpStore === s ? ' selected' : '') + '>'
+              + escHtml(dispName(s)) + '</option>'; }).join('')
+     + '</select>'
+     + (cpGroupBy === 'name' ? '　<span>新規</span><input class="cp-num" type="number" min="1" max="50" value="'
+         + cpMinN + '" onchange="cpSet(\'minn\', this.value)"><span>人未満はまとめる</span>' : '')
+     + '</div></div>';
+
+  h += '<div class="cp-sum">' + escHtml(mLabel) + '　'
+     + (cpStore ? '<b>' + escHtml(dispName(cpStore)) + '</b>' : '全店')
+     + (cpBrand ? '／' + escHtml((groups.filter(function (g) { return g.key === cpBrand; })[0] || {}).label || cpBrand) : '')
+     + '　新規 <b>' + tn + '人</b>　契約 <b>' + tc + '件</b>　契約率 <b>' + cpPct(tc, tn) + '</b>'
+     + '<span class="cp-note">新規数・契約数・契約率・契約単価は売上明細の「新規の会計」から。'
+     + (c.config.has_booking ? '予約数・来店数は予約情報から（クーポンの名前でつないでいます）。'
+                             : '予約情報が読めないため、予約数・来店数は出していません。')
+     + 'お客様の名前では突き合わせていません</span></div>';
+
+  h += cpTable(c, cpSortList(all), avgRate);
+  h += cpTrend(c);
+  h += cpHearSection();
+
+  el.innerHTML = h;
+  const meta = document.getElementById('couponMeta');
+  if (meta) {
+    meta.innerHTML = escHtml(mLabel) + '　クーポン ' + c.names.length + '種類　'
+      + '新規 <strong>' + tn + '人</strong>／契約 <strong>' + tc + '件</strong>（' + cpPct(tc, tn) + '）';
+  }
+}
+
+/* ============================================================
  *  ③ 週次：今週の進捗（依頼64）
  *  ------------------------------------------------------------
  *  毎週チームで見る資料。理想進捗との比較・店数の分布・原因と対策。
@@ -8047,11 +8806,28 @@ function wkCauseCards(wp, g) {
   newTeam.forEach(function (a) {
     const c = byKey[a.key] || { n: 0, stores: [] };
     const id = 'wkn_' + g.key + '_' + a.key;
+    const sp = g.hpb_split || null;
     h += '<div class="wk-newteam"><span>参考：新規担当チーム</span>'
        + escHtml(a.label) + '（' + escHtml(a.cond) + '）… <b>' + c.n + '店</b>'
        + (c.n > 0 ? '<span class="wk-newteam-more" onclick="wkToggle(\'' + id + '\')">店を見る</span>'
            + '<div id="' + id + '" style="display:none">'
            + wkStoreMiniTable(c.stores.map(function (x) { return byStore[x]; }).filter(Boolean), wp)
+           + '</div>' : '')
+       // ▼ HPBのPV・CVRで「見られていない」「予約されない」に分ける（依頼67）
+       + (sp ? '<div class="wk-hpb">'
+           + [['pv', '見られていない（PVが平均より少ない）'],
+              ['cvr', '見られているが予約されない（CVRが平均より低い）'],
+              ['ok', 'HPBは平均なみ（別の原因）'],
+              ['none', 'HPBの数字がまだ無い']].map(function (x) {
+                const list = sp[x[0]] || [];
+                if (!list.length) return '';
+                const sid = 'wkh_' + g.key + '_' + x[0];
+                return '<div class="wk-hpb-row" onclick="wkToggle(\'' + sid + '\')">'
+                     + escHtml(x[1]) + ' <b>' + list.length + '店</b></div>'
+                     + '<div id="' + sid + '" style="display:none">'
+                     + wkStoreMiniTable(list.map(function (y) { return byStore[y]; }).filter(Boolean), wp)
+                     + '</div>';
+              }).join('')
            + '</div>' : '')
        + '</div>';
   });
@@ -8152,10 +8928,15 @@ function wkSetHearPerson(v) { wkHearPerson = v || ''; renderWeeklyProgress(); }
 /** 導入リストの表（1グループぶん） */
 function wkHearTable(wp, rows, done) {
   if (!rows.length) return '<div class="wk-none">当てはまる店はありません</div>';
+  // 導入済みの店には、ヒアリングシートの回答数と契約率を横に出す（依頼67の3章）
+  const hst = (DATA && DATA.hearing && DATA.hearing.stores) || null;
   let h = '<table class="wk-table"><thead><tr><th>店舗</th><th>担当SV</th><th>新規</th>'
-        + '<th>新規契約数</th><th>契約率</th><th>判定</th><th>導入状況</th></tr></thead><tbody>';
+        + '<th>新規契約数</th><th>契約率</th><th>判定</th>'
+        + (done ? '<th>回答数</th><th>回答の契約率</th>' : '')
+        + '<th>導入状況</th></tr></thead><tbody>';
   rows.forEach(function (x) {
     const d = wkHearDate(x.s);
+    const hs = (done && hst) ? hst[x.s] : null;
     h += '<tr><td class="wk-s"><span class="wk-link" onclick="goToStoreDetail('
        + JSON.stringify(x.s).replace(/"/g, '&quot;') + ')">' + escHtml(dispName(x.s)) + '</span></td>'
        + '<td>' + escHtml(x.p || '—') + '</td><td>' + x.n + '</td><td>' + x.c + '</td>'
@@ -8163,6 +8944,8 @@ function wkHearTable(wp, rows, done) {
        + '<td>' + (x.f.length ? x.f.filter(function (k) { return k !== 'A'; })
              .map(function (k) { return '<span class="wk-flag f' + k + '">' + k + '</span>'; }).join('') || '—'
            : '—') + '</td>'
+       + (done ? '<td>' + (hs ? hs.n : '—') + '</td>'
+               + '<td>' + (hs && hs.n ? wkPct(hs.c / hs.n * 100) : '—') + '</td>' : '')
        + '<td><button class="wk-hear-btn' + (d ? ' on' : '') + '" onclick="wkHearToggle('
        + JSON.stringify(x.s).replace(/"/g, '&quot;') + ')">'
        + (d ? '導入済み（' + escHtml(d) + '）' : '未導入') + '</button></td></tr>';
@@ -9489,8 +10272,10 @@ function renderManualPage() {
      + '</tbody></table>'
      + '<div class="crit-sec crit-note">回数券終了数は、サービス行に「終了／継続／追加」の目印がある会計です'
      + '（「継続購入なし」の文言は先に消します。2026-11-05の修正）。<br>'
-     + '<b>再アポ来店数・再アポ来店率・取り返し率は画面から外しました</b>'
-     + '（計算は残してあり、投資回収ボードで使います）。</div></div>';
+     + '<b>2回目の来店</b>＝新規で契約しなかった人が90日以内にまた来た数。'
+     + '<b>取り返し</b>＝その2回目で契約した数。どちらも<b>新規の月</b>に足すので、'
+     + '直近の月はあとから増えます（途中集計）。率の分母は「その月の新規で契約しなかった人」です。'
+     + '（2026-12-22 依頼67で画面に戻しました）</div></div>';
   h += (function(){
     const th = (typeof keizokuAlertThresholds === 'function') ? keizokuAlertThresholds(month) : null;
     const hit = (typeof keizokuBookingAlertStores === 'function') ? keizokuBookingAlertStores(month) : [];
